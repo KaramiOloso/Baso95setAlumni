@@ -279,7 +279,23 @@ h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
 }
 
 .register { text-align: center; }
+.member-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--green);
+  margin: 1rem 0 0.25rem;
+}
+.member-count span {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3rem;
+  line-height: 1.1;
+  color: var(--gold);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.member-count-note { color: var(--muted); font-size: 0.95rem; margin: 0 0 1rem; }
 .register p { text-align: left; }
+.register .member-count, .register .member-count-note { text-align: center; }
 .register .short-link { text-align: center; }
 
 .button {
