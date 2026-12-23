@@ -193,8 +193,9 @@
     window.google.visualization.Query.setResponse = function (res) {
       try {
         var v = res.table.rows[0].c[0].v;
+        var n = typeof v === "number" ? v : parseInt(v, 10);
         var el = document.getElementById("member-count");
-        if (el && typeof v === "number") el.textContent = Math.round(v);
+        if (el && isFinite(n)) el.textContent = Math.round(n);
       } catch (e) {}
     };
     var s = document.createElement("script");
