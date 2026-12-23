@@ -1,20 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" role="img" aria-label="Basorun High School crest — Knowledge is Power">
   <title>Basorun High School — Knowledge is Power</title>
-  <!-- Shield -->
-  <path d="M110 6 L202 27 V128 C202 186 161 227 110 250 C59 227 18 186 18 128 V27 Z" fill="#1b3a8c" stroke="#c9a227" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M110 15 L193 33 V128 C193 181 156 218 110 240 C64 218 27 181 27 128 V33 Z" fill="none" stroke="#c9a227" stroke-width="1.5"/>
-  <!-- School name -->
-  <text x="110" y="60" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="700" fill="#ffffff" letter-spacing="1">BASORUN</text>
-  <text x="110" y="79" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ffffff" letter-spacing="2.5">HIGH SCHOOL</text>
-  <!-- Open book -->
-  <path d="M60 108 Q85 94 110 106 Q135 94 160 108 V152 Q135 140 110 152 Q85 140 60 152 Z" fill="#ffffff" stroke="#c9a227" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M110 106 V152" stroke="#1b3a8c" stroke-width="2"/>
-  <path d="M68 115 Q85 106 102 114 M68 125 Q85 116 102 124 M68 135 Q85 126 102 134" stroke="#1b3a8c" stroke-width="1.2" fill="none"/>
-  <path d="M118 114 Q135 106 152 115 M118 124 Q135 116 152 125 M118 134 Q135 126 152 135" stroke="#1b3a8c" stroke-width="1.2" fill="none"/>
-  <!-- Motto ribbon -->
-  <path d="M28 170 L192 170 L192 198 L28 198 Z" fill="#c9a227"/>
-  <path d="M28 170 L12 177 L28 184 L28 190 L12 197 L28 198 Z" fill="#a88420"/>
-  <path d="M192 170 L208 177 L192 184 L192 190 L208 197 L192 198 Z" fill="#a88420"/>
-  <path d="M28 170 L192 170 L192 174 L28 174 Z" fill="#e8c766"/>
-  <text x="110" y="189" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-weight="700" fill="#1b3a8c" letter-spacing="0.4">KNOWLEDGE IS POWER</text>
+  <style>
+    .ribbon { transform-box: fill-box; transform-origin: center; animation: ribbon-sway 3.5s ease-in-out infinite; }
+    @keyframes ribbon-sway { 0%, 100% { transform: rotate(-1.8deg); } 50% { transform: rotate(1.8deg); } }
+    .ribbon-shine { animation: ribbon-shine 2.8s linear infinite; }
+    @keyframes ribbon-shine { from { transform: translateX(-70px) skewX(-20deg); } to { transform: translateX(230px) skewX(-20deg); } }
+    .crest-glow { animation: crest-glow 4s ease-in-out infinite; }
+    @keyframes crest-glow { 0%, 100% { opacity: 0.10; } 50% { opacity: 0.22; } }
+  </style>
+  <defs>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e55b8"/>
+      <stop offset="0.55" stop-color="#1b3a8c"/>
+      <stop offset="1" stop-color="#0e2158"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dd8a"/>
+      <stop offset="0.5" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#96741a"/>
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2d06b"/>
+      <stop offset="0.55" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#a88420"/>
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e1d2"/>
+    </linearGradient>
+    <clipPath id="ribbonClip"><path d="M28 170 L192 170 L192 198 L28 198 Z"/></clipPath>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <!-- Soft shadow under the shield -->
+  <ellipse cx="110" cy="252" rx="72" ry="7" fill="#000000" opacity="0.25"/>
+  <g filter="url(#softShadow)">
+    <!-- Shield -->
+    <path d="M110 6 L202 27 V128 C202 186 161 227 110 250 C59 227 18 186 18 128 V27 Z" fill="url(#shieldGrad)" stroke="url(#goldGrad)" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M110 15 L193 33 V128 C193 181 156 218 110 240 C64 218 27 181 27 128 V33 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1.5" opacity="0.85"/>
+    <!-- Top light for a 3D feel -->
+    <ellipse class="crest-glow" cx="110" cy="52" rx="72" ry="30" fill="#ffffff"/>
+    <!-- School name -->
+    <text x="110" y="60" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="700" fill="#ffffff" letter-spacing="1" style="text-shadow: 0 2px 3px rgba(0,0,0,0.5);">BASORUN</text>
+    <text x="110" y="79" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ffffff" letter-spacing="2.5">HIGH SCHOOL</text>
+    <!-- Open book -->
+    <path d="M60 108 Q85 94 110 106 Q135 94 160 108 V152 Q135 140 110 152 Q85 140 60 152 Z" fill="url(#bookGrad)" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M110 106 V152" stroke="#1b3a8c" stroke-width="2"/>
+    <path d="M68 115 Q85 106 102 114 M68 125 Q85 116 102 124 M68 135 Q85 126 102 134" stroke="#1b3a8c" stroke-width="1.2" fill="none"/>
+    <path d="M118 114 Q135 106 152 115 M118 124 Q135 116 152 125 M118 134 Q135 126 152 135" stroke="#1b3a8c" stroke-width="1.2" fill="none"/>
+    <!-- Motto ribbon -->
+    <g class="ribbon">
+      <path d="M28 170 L12 177 L28 184 L28 190 L12 197 L28 198 Z" fill="#8a6d18"/>
+      <path d="M192 170 L208 177 L192 184 L192 190 L208 197 L192 198 Z" fill="#8a6d18"/>
+      <path d="M28 170 L192 170 L192 198 L28 198 Z" fill="url(#ribbonGrad)" stroke="#7d6116" stroke-width="1"/>
+      <path d="M28 170 L192 170 L192 174 L28 174 Z" fill="#f6dd8a" opacity="0.9"/>
+      <g clip-path="url(#ribbonClip)">
+        <rect class="ribbon-shine" x="20" y="168" width="34" height="32" fill="#ffffff" opacity="0.55"/>
+      </g>
+      <text x="110" y="189" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-weight="700" fill="#1b3a8c" letter-spacing="0.4">KNOWLEDGE IS POWER</text>
+    </g>
+  </g>
 </svg>

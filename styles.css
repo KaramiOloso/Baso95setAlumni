@@ -74,10 +74,10 @@ body {
 }
 .site-crest {
   flex: 0 0 auto;
-  width: 96px;
+  width: 140px;
   height: auto;
   margin: 0;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5));
 }
 .header-text { text-align: left; }
 .header-text .header-script,
@@ -335,4 +335,6 @@ a:hover { color: var(--green-dark); }
 @media (max-width: 480px) {
   h1 { font-size: 1.6rem; }
   .site-nav a { padding: 0.4rem 0.65rem; font-size: 0.88rem; }
+  .site-crest { width: 100px; }
+  .header-inner { gap: 0.75rem; }
 }
