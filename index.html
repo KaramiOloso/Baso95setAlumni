@@ -65,7 +65,25 @@
       <li><strong>Members abroad:</strong> $5 &mdash; pay with your card in any currency, and your bank will charge you the same amount in your own currency.</li>
     </ul>
     <p><a class="button button-large" href="pay.html">Pay &amp; Get the App</a></p>
-    <p class="muted-note">Already paid? On Android (Chrome), tap the menu (&#8942;) and choose &ldquo;Install app&rdquo;; on iPhone (Safari), tap Share and choose &ldquo;Add to Home Screen&rdquo;.</p>
+    <div class="app-unlock" id="app-unlock">
+      <h3>Already paid? Unlock the download</h3>
+      <p>Enter the phone / WhatsApp number you paid with. The download opens here once your receipt is verified.</p>
+      <label>Phone / WhatsApp number
+        <input type="tel" id="unlock-phone" placeholder="+234 ..." autocomplete="tel">
+      </label>
+      <button class="button" id="unlock-button" type="button">Check my payment</button>
+      <p id="unlock-message" class="unlock-message" hidden></p>
+    </div>
+    <div class="app-install" id="app-install" hidden>
+      <h3>Your download is unlocked</h3>
+      <p>To install the app on your phone:</p>
+      <ol>
+        <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
+        <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
+      </ol>
+      <p>The app will appear on your home screen as <strong>95 Alumni</strong>.</p>
+    </div>
+    <p class="muted-note">Paid but not unlocked yet? Receipts are verified every hour. If it has been more than a day, contact the Chairman.</p>
   </section>
 
   <section id="news" class="section">
@@ -185,24 +203,102 @@
   }
 </script>
 <script>
-  // Live members counter — reads the count from the association's count sheet.
-  (function () {
-    window.google = window.google || {};
-    window.google.visualization = window.google.visualization || {};
-    window.google.visualization.Query = window.google.visualization.Query || {};
-    window.google.visualization.Query.setResponse = function (res) {
-      try {
-        var v = res.table.rows[0].c[0].v;
+  // Live members counter + approved app-access list — both read from Google Sheets.
+  // One shared response handler: a single small number is the members count,
+  // anything else is the list of approved phone numbers.
+  var COUNT_SHEET_ID = "1MDkX7ccJUksTo4cSB0PUbr-TW7BGhfyTF045okxv8f8";
+  var ACCESS_SHEET_ID = "1yfC9-xmyL2L4TuY68ftnEkDIhBBwJcv6-ixPD_102ic";
+  var approvedPhones = {};
+  var accessLoaded = false;
+  var pendingAccessCheck = null;
+  function normalisePhone(p) {
+    var d = String(p == null ? "" : p).replace(/[^0-9+]/g, "");
+    if (d.charAt(0) === "+") return d;
+    if (d.indexOf("234") === 0) return "+" + d;
+    if (d.charAt(0) === "0") return "+234" + d.slice(1);
+    return d;
+  }
+  window.google = window.google || {};
+  window.google.visualization = window.google.visualization || {};
+  window.google.visualization.Query = window.google.visualization.Query || {};
+  window.google.visualization.Query.setResponse = function (res) {
+    try {
+      var rows = (res.table && res.table.rows) || [];
+      if (rows.length === 1) {
+        var v = rows[0].c[0] && rows[0].c[0].v;
         var n = typeof v === "number" ? v : parseInt(v, 10);
-        var el = document.getElementById("member-count");
-        if (el && isFinite(n)) el.textContent = Math.round(n);
-      } catch (e) {}
-    };
+        var digits = String(v == null ? "" : v).replace(/[^0-9]/g, "");
+        if (isFinite(n) && Math.abs(n) < 100000 && digits.length < 7) {
+          var el = document.getElementById("member-count");
+          if (el) el.textContent = Math.round(n);
+          return;
+        }
+      }
+      for (var i = 0; i < rows.length; i++) {
+        var ph = rows[i].c[0] && rows[i].c[0].v;
+        if (ph) approvedPhones[normalisePhone(String(ph))] = true;
+      }
+      accessLoaded = true;
+      if (pendingAccessCheck) {
+        var check = pendingAccessCheck;
+        pendingAccessCheck = null;
+        check(approvedPhones[normalisePhone(check.phone)] === true);
+      }
+    } catch (e) {}
+  };
+  function loadSheet(sheetId, range) {
     var s = document.createElement("script");
-    s.src = "https://docs.google.com/spreadsheets/d/1MDkX7ccJUksTo4cSB0PUbr-TW7BGhfyTF045okxv8f8/gviz/tq?tqx=out:json&sheet=Sheet1&range=A1";
+    s.src = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:json&sheet=Sheet1&range=" + range;
     s.onerror = function () {};
     document.head.appendChild(s);
-  })();
+  }
+  loadSheet(COUNT_SHEET_ID, "A1");
+  loadSheet(ACCESS_SHEET_ID, "A2:A200");
+  function checkAppAccess(phone, done) {
+    var want = normalisePhone(phone);
+    if (accessLoaded) {
+      done(approvedPhones[want] === true);
+      return;
+    }
+    var called = false;
+    var finish = function (ok) {
+      if (called) return;
+      called = true;
+      done(ok);
+    };
+    var check = function (ok) { finish(ok); };
+    check.phone = phone;
+    pendingAccessCheck = check;
+    loadSheet(ACCESS_SHEET_ID, "A2:A200");
+    setTimeout(function () { finish(approvedPhones[want] === true); }, 8000);
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("unlock-button");
+    var input = document.getElementById("unlock-phone");
+    var message = document.getElementById("unlock-message");
+    var install = document.getElementById("app-install");
+    if (!button || !input) return;
+    button.addEventListener("click", function () {
+      var phone = input.value.trim();
+      if (!phone) {
+        message.textContent = "Please enter the phone / WhatsApp number you paid with.";
+        message.hidden = false;
+        return;
+      }
+      message.textContent = "Checking your payment…";
+      message.hidden = false;
+      checkAppAccess(phone, function (ok) {
+        if (ok) {
+          message.textContent = "Payment verified. Your download is unlocked below.";
+          install.hidden = false;
+          install.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          message.textContent = "We have not verified a payment for this number yet. Receipts are checked every hour — if you just paid and uploaded your receipt, please try again in a little while.";
+          install.hidden = true;
+        }
+      });
+    });
+  });
 </script>
 </body>
 </html>

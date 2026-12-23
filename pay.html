@@ -74,12 +74,25 @@
     <div id="after-pay" class="after-pay" hidden>
       <h2>Thank you!</h2>
       <p id="after-pay-text"></p>
-      <p>To install the app on your phone:</p>
-      <ol>
-        <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
-        <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
-      </ol>
-      <p>The app will appear on your home screen as <strong>95 Alumni</strong>. You can also keep using it here on the website.</p>
+      <h3>Step 2 — Upload your receipt</h3>
+      <p>Upload a photo or screenshot of your payment receipt so we can verify it. You will need to sign in with a Google account to upload.</p>
+      <p><a class="button" href="https://docs.google.com/forms/d/e/1FAIpQLSeEy-ALRKMAP0pHlTN15OH3tGGgjJh3PpfaZ3ufyOZB2bvzHg/viewform" target="_blank" rel="noopener">Upload your receipt</a></p>
+      <h3>Step 3 — Unlock the download</h3>
+      <p>Once your receipt is verified, enter the phone / WhatsApp number you paid with to unlock the download.</p>
+      <label>Phone / WhatsApp number
+        <input type="tel" id="unlock-phone" placeholder="+234 ..." autocomplete="tel">
+      </label>
+      <button class="button" id="unlock-button" type="button">Check my payment</button>
+      <p id="unlock-message" class="unlock-message" hidden></p>
+      <div id="app-install" hidden>
+        <h3>Your download is unlocked</h3>
+        <p>To install the app on your phone:</p>
+        <ol>
+          <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
+          <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
+        </ol>
+        <p>The app will appear on your home screen as <strong>95 Alumni</strong>. You can also keep using it here on the website.</p>
+      </div>
       <p><a class="button" href="index.html">Back to the website</a></p>
     </div>
   </section>
@@ -128,13 +141,95 @@
     }
     if (where === "abroad") {
       window.open(SUMUP_PAY_LINK, "_blank");
-      afterPayText.textContent = "Thank you, " + name + "! A secure SumUp payment page has opened. Please enter $5 (or the same amount in your own currency) and pay by card. Once paid, come back here and install the app below.";
+      afterPayText.textContent = "Thank you, " + name + "! A secure SumUp payment page has opened. Please enter $5 (or the same amount in your own currency) and pay by card. Once paid, come back here, upload your receipt below, and unlock the download.";
     } else {
-      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653, and send your proof of payment with your name. Once confirmed, install the app below.";
+      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653. Then upload your receipt below so we can verify it and unlock your download.";
     }
     form.hidden = true;
     afterPay.hidden = false;
     window.scrollTo(0, afterPay.offsetTop);
+  });
+</script>
+<script>
+  // Unlock the download: checks the phone number against the approved-payments sheet.
+  var ACCESS_SHEET_ID = "1yfC9-xmyL2L4TuY68ftnEkDIhBBwJcv6-ixPD_102ic";
+  var approvedPhones = {};
+  var accessLoaded = false;
+  var pendingAccessCheck = null;
+  function normalisePhone(p) {
+    var d = String(p == null ? "" : p).replace(/[^0-9+]/g, "");
+    if (d.charAt(0) === "+") return d;
+    if (d.indexOf("234") === 0) return "+" + d;
+    if (d.charAt(0) === "0") return "+234" + d.slice(1);
+    return d;
+  }
+  window.google = window.google || {};
+  window.google.visualization = window.google.visualization || {};
+  window.google.visualization.Query = window.google.visualization.Query || {};
+  window.google.visualization.Query.setResponse = function (res) {
+    try {
+      var rows = (res.table && res.table.rows) || [];
+      for (var i = 0; i < rows.length; i++) {
+        var ph = rows[i].c[0] && rows[i].c[0].v;
+        if (ph) approvedPhones[normalisePhone(String(ph))] = true;
+      }
+      accessLoaded = true;
+      if (pendingAccessCheck) {
+        var check = pendingAccessCheck;
+        pendingAccessCheck = null;
+        check(approvedPhones[normalisePhone(check.phone)] === true);
+      }
+    } catch (e) {}
+  };
+  function loadAccessSheet() {
+    var s = document.createElement("script");
+    s.src = "https://docs.google.com/spreadsheets/d/" + ACCESS_SHEET_ID + "/gviz/tq?tqx=out:json&sheet=Sheet1&range=A2:A200";
+    s.onerror = function () {};
+    document.head.appendChild(s);
+  }
+  loadAccessSheet();
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("unlock-button");
+    var input = document.getElementById("unlock-phone");
+    var message = document.getElementById("unlock-message");
+    var install = document.getElementById("app-install");
+    if (!button || !input) return;
+    button.addEventListener("click", function () {
+      var phone = input.value.trim();
+      if (!phone) {
+        message.textContent = "Please enter the phone / WhatsApp number you paid with.";
+        message.hidden = false;
+        return;
+      }
+      message.textContent = "Checking your payment…";
+      message.hidden = false;
+      var want = normalisePhone(phone);
+      var done = function (ok) {
+        if (ok) {
+          message.textContent = "Payment verified. Your download is unlocked below.";
+          install.hidden = false;
+          install.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          message.textContent = "We have not verified a payment for this number yet. Receipts are checked every hour — if you just paid and uploaded your receipt, please try again in a little while.";
+          install.hidden = true;
+        }
+      };
+      if (accessLoaded) {
+        done(approvedPhones[want] === true);
+        return;
+      }
+      var called = false;
+      var finish = function (ok) {
+        if (called) return;
+        called = true;
+        done(ok);
+      };
+      var check = function (ok) { finish(ok); };
+      check.phone = phone;
+      pendingAccessCheck = check;
+      loadAccessSheet();
+      setTimeout(function () { finish(approvedPhones[want] === true); }, 8000);
+    });
   });
 </script>
 </body>

@@ -294,6 +294,36 @@ h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 .member-count-note { color: var(--muted); font-size: 0.95rem; margin: 0 0 1rem; }
+.app-unlock {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.08);
+  text-align: left;
+}
+.app-unlock h3 { margin-top: 0; }
+.app-unlock label { display: block; font-weight: 700; margin: 0.5rem 0; }
+.app-unlock input[type="tel"] {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+}
+.app-install {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--green);
+  border-radius: 12px;
+  background: rgba(30, 77, 43, 0.06);
+  text-align: left;
+}
+.app-install h3 { margin-top: 0; }
+.unlock-message { font-weight: 700; margin: 0.75rem 0 0; }
 .register p { text-align: left; }
 .register .member-count, .register .member-count-note { text-align: center; }
 .register .short-link { text-align: center; }
