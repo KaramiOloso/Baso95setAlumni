@@ -220,6 +220,56 @@ a:hover { color: var(--green-dark); }
 }
 .site-footer p { margin: 0.25rem 0; }
 
+/* App section and payment page */
+.app-section {
+  background: #fff;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+}
+.fee-list { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.fee-list li {
+  background: var(--cream);
+  border: 1px solid #e3dcc8;
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+}
+.muted-note { color: var(--muted); font-size: 0.92rem; }
+.pay-form { display: grid; gap: 1rem; max-width: 520px; margin: 1.5rem 0; }
+.pay-form label { display: grid; gap: 0.3rem; font-weight: 600; color: var(--green); }
+.pay-form input[type="text"],
+.pay-form input[type="email"],
+.pay-form input[type="tel"] {
+  font: inherit;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #c9c2a8;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.pay-form input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+.where-field { border: 1px solid #e3dcc8; border-radius: 8px; padding: 0.9rem 1rem; }
+.where-field legend { font-weight: 600; color: var(--green); padding: 0 0.4rem; }
+.radio-label { display: block; font-weight: 400; color: var(--ink); margin: 0.35rem 0; }
+.pay-amount { font-size: 1.15rem; }
+.pay-message {
+  background: #fdf3d7;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.after-pay {
+  background: #eef6ee;
+  border: 2px solid var(--green-light);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+.after-pay h2 { border-bottom: 0; }
+
 @media (max-width: 480px) {
   h1 { font-size: 1.6rem; }
   .site-nav a { padding: 0.4rem 0.65rem; font-size: 0.88rem; }

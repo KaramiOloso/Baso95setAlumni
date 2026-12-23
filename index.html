@@ -6,6 +6,9 @@
 <title>Basorun High School 1995 Set Alumni Association — 95 Alumni</title>
 <meta name="description" content="Official website of the Basorun High School 1995 Set Alumni Association. News, information, occasions, meetings and the members register.">
 <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e4d2b">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
 <header class="site-header">
@@ -23,6 +26,7 @@
   <a href="#occasions">Occasions</a>
   <a href="#meetings">Meetings</a>
   <a href="#register">Register</a>
+  <a href="pay.html">Get the App</a>
 </nav>
 
 <main>
@@ -41,6 +45,17 @@
     <p>When any member has a project, we consider the artisans among us first. When any member needs support, we stand together. That is what the 1995 Set is for.</p>
     <p class="signature">&mdash; Karami Oloso, Chairman<br>Basorun High School 1995 Set Alumni Association</p>
     <p><a class="button" href="#register">Join the Members Register</a></p>
+  </section>
+
+  <section id="app" class="section app-section">
+    <h2>Get the 95 Alumni App</h2>
+    <p>Take the association with you. The 95 Alumni app puts our news, information, occasions, meetings and members register on your phone, and it works even when your connection is slow.</p>
+    <ul class="fee-list">
+      <li><strong>Members in Nigeria:</strong> &#8358;500</li>
+      <li><strong>Members abroad:</strong> $5 &mdash; pay with your card in any currency, and your bank will charge you the same amount in your own currency.</li>
+    </ul>
+    <p><a class="button button-large" href="pay.html">Pay &amp; Get the App</a></p>
+    <p class="muted-note">Already paid? On Android (Chrome), tap the menu (&#8942;) and choose &ldquo;Install app&rdquo;; on iPhone (Safari), tap Share and choose &ldquo;Add to Home Screen&rdquo;.</p>
   </section>
 
   <section id="news" class="section">
@@ -121,5 +136,12 @@
   <p>Basorun High School 1995 Set Alumni Association &bull; Chairman: Karami Oloso</p>
   <p>Basorun High School &bull; 1995 Set</p>
 </footer>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+</script>
 </body>
 </html>

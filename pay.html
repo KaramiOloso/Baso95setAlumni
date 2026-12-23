@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get the 95 Alumni App — Basorun High School 1995 Set</title>
+<meta name="description" content="Download the Basorun High School 1995 Set Alumni Association app. Membership fee: 500 naira in Nigeria, 5 dollars (or the same in your own currency) abroad.">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e4d2b">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <p class="header-script">95 Alumni</p>
+    <p class="header-sub">Basorun High School &bull; 1995 Set</p>
+    <p class="header-tag">Alumni Association</p>
+  </div>
+</header>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <a href="index.html#home">Home</a>
+  <a href="index.html#news">News</a>
+  <a href="index.html#information">Information</a>
+  <a href="index.html#occasions">Occasions</a>
+  <a href="index.html#meetings">Meetings</a>
+  <a href="index.html#register">Register</a>
+  <a href="pay.html">Get the App</a>
+</nav>
+
+<main>
+  <section class="section">
+    <h1>Get the 95 Alumni App</h1>
+    <p>The 95 Alumni app brings the association to your phone: news, information, occasions, meetings and the members register, in one place.</p>
+    <h2>Membership fee</h2>
+    <ul class="fee-list">
+      <li><strong>Members in Nigeria:</strong> &#8358;500</li>
+      <li><strong>Members abroad:</strong> $5 &mdash; pay with your card in any currency, and your bank will charge you the same amount in your own currency.</li>
+    </ul>
+    <p class="muted-note">The fee is a one-time payment for the app. Please fill in your details and pay below.</p>
+
+    <form id="pay-form" class="pay-form">
+      <label>Full name
+        <input type="text" id="member-name" required autocomplete="name" placeholder="Your full name">
+      </label>
+      <label>Email address
+        <input type="email" id="member-email" required autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label>Phone / WhatsApp number
+        <input type="tel" id="member-phone" required autocomplete="tel" placeholder="+234 ...">
+      </label>
+      <fieldset class="where-field">
+        <legend>Where are you?</legend>
+        <label class="radio-label"><input type="radio" name="where" value="nigeria" checked> In Nigeria &mdash; &#8358;500</label>
+        <label class="radio-label"><input type="radio" name="where" value="abroad"> Abroad &mdash; $5 (any currency)</label>
+      </fieldset>
+      <p class="pay-amount">Amount to pay: <strong id="amount-label">&#8358;500</strong></p>
+      <button type="submit" class="button button-large" id="pay-button">Pay &amp; Get the App</button>
+      <p class="muted-note">Secure payment by card, bank transfer or USSD, through Paystack. Your payment reference will be shown here after payment.</p>
+    </form>
+
+    <div id="pay-message" class="pay-message" hidden></div>
+
+    <div id="after-pay" class="after-pay" hidden>
+      <h2>Thank you! Your payment was successful</h2>
+      <p>Your payment reference is: <strong id="pay-reference"></strong></p>
+      <p>Please keep this reference. To install the app on your phone:</p>
+      <ol>
+        <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
+        <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
+      </ol>
+      <p>The app will appear on your home screen as <strong>95 Alumni</strong>. You can also keep using it here on the website.</p>
+      <p><a class="button" href="index.html">Back to the website</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Basorun High School 1995 Set Alumni Association &bull; Chairman: Karami Oloso</p>
+  <p>Basorun High School &bull; 1995 Set</p>
+</footer>
+
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+  // The Chairman's Paystack public key goes here.
+  // It is not set yet, so the Pay button will explain that payments open soon.
+  var PAYSTACK_PUBLIC_KEY = "REPLACE_WITH_PAYSTACK_PUBLIC_KEY";
+
+  var form = document.getElementById("pay-form");
+  var amountLabel = document.getElementById("amount-label");
+  var messageBox = document.getElementById("pay-message");
+  var afterPay = document.getElementById("after-pay");
+
+  function showMessage(text) {
+    messageBox.textContent = text;
+    messageBox.hidden = false;
+  }
+
+  var radios = document.querySelectorAll('input[name="where"]');
+  radios.forEach(function (r) {
+    r.addEventListener("change", function () {
+      amountLabel.innerHTML = document.querySelector('input[name="where"]:checked').value === "nigeria" ? "&#8358;500" : "$5";
+    });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    messageBox.hidden = true;
+    var where = document.querySelector('input[name="where"]:checked').value;
+    var name = document.getElementById("member-name").value.trim();
+    var email = document.getElementById("member-email").value.trim();
+    var phone = document.getElementById("member-phone").value.trim();
+    if (!name || !email || !phone) {
+      showMessage("Please fill in your name, email and phone number first.");
+      return;
+    }
+    if (!PAYSTACK_PUBLIC_KEY || PAYSTACK_PUBLIC_KEY.indexOf("REPLACE_WITH") === 0) {
+      showMessage("Payments are not open yet — the association is still setting up its payment account. Please check back soon, or contact the Chairman.");
+      return;
+    }
+    var amount = where === "nigeria" ? 50000 : 500; // kobo / cents
+    var currency = where === "nigeria" ? "NGN" : "USD";
+    var handler = PaystackPop.setup({
+      key: PAYSTACK_PUBLIC_KEY,
+      email: email,
+      amount: amount,
+      currency: currency,
+      ref: "BASO95-" + Date.now(),
+      metadata: { custom_fields: [
+        { display_name: "Member name", variable_name: "member_name", value: name },
+        { display_name: "Phone", variable_name: "member_phone", value: phone },
+        { display_name: "Member location", variable_name: "member_location", value: where }
+      ]},
+      callback: function (response) {
+        document.getElementById("pay-reference").textContent = response.reference;
+        form.hidden = true;
+        afterPay.hidden = false;
+        window.scrollTo(0, afterPay.offsetTop);
+      },
+      onClose: function () {
+        showMessage("Payment was not completed. You can try again when you are ready.");
+      }
+    });
+    handler.openIframe();
+  });
+</script>
+</body>
+</html>
