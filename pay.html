@@ -35,8 +35,8 @@
     <p>The 95 Alumni app brings the association to your phone: news, information, occasions, meetings and the members register, in one place.</p>
     <h2>Membership fee</h2>
     <ul class="fee-list">
-      <li><strong>Members in Nigeria:</strong> &#8358;500</li>
-      <li><strong>Members abroad:</strong> $5 &mdash; pay with your card in any currency, and your bank will charge you the same amount in your own currency.</li>
+      <li><strong>Members in Nigeria:</strong> &#8358;500 &mdash; pay by bank transfer to the association's account (contact the Chairman for the account details).</li>
+      <li><strong>Members abroad:</strong> $5 &mdash; pay by card through SumUp. The payment page lets you enter the amount &mdash; please enter $5 (or the same amount in your own currency).</li>
     </ul>
     <p class="muted-note">The fee is a one-time payment for the app. Please fill in your details and pay below.</p>
 
@@ -57,15 +57,15 @@
       </fieldset>
       <p class="pay-amount">Amount to pay: <strong id="amount-label">&#8358;500</strong></p>
       <button type="submit" class="button button-large" id="pay-button">Pay &amp; Get the App</button>
-      <p class="muted-note">Secure payment by card, bank transfer or USSD, through Paystack. Your payment reference will be shown here after payment.</p>
+      <p class="muted-note">Members abroad pay by card through SumUp. Members in Nigeria pay &#8358;500 by bank transfer to the association's account.</p>
     </form>
 
     <div id="pay-message" class="pay-message" hidden></div>
 
     <div id="after-pay" class="after-pay" hidden>
-      <h2>Thank you! Your payment was successful</h2>
-      <p>Your payment reference is: <strong id="pay-reference"></strong></p>
-      <p>Please keep this reference. To install the app on your phone:</p>
+      <h2>Thank you!</h2>
+      <p id="after-pay-text"></p>
+      <p>To install the app on your phone:</p>
       <ol>
         <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
         <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
@@ -81,16 +81,17 @@
   <p>Basorun High School &bull; 1995 Set</p>
 </footer>
 
-<script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
-  // The Chairman's Paystack public key goes here.
-  // It is not set yet, so the Pay button will explain that payments open soon.
-  var PAYSTACK_PUBLIC_KEY = "REPLACE_WITH_PAYSTACK_PUBLIC_KEY";
+  // Payments while Paystack is being set up:
+  // members abroad pay by card through the SumUp link (open amount — they enter $5),
+  // members in Nigeria transfer ₦500 to the association's bank account.
+  var SUMUP_PAY_LINK = "https://pay.sumup.com/r/s/QWRGS40P";
 
   var form = document.getElementById("pay-form");
   var amountLabel = document.getElementById("amount-label");
   var messageBox = document.getElementById("pay-message");
   var afterPay = document.getElementById("after-pay");
+  var afterPayText = document.getElementById("after-pay-text");
 
   function showMessage(text) {
     messageBox.textContent = text;
@@ -115,34 +116,15 @@
       showMessage("Please fill in your name, email and phone number first.");
       return;
     }
-    if (!PAYSTACK_PUBLIC_KEY || PAYSTACK_PUBLIC_KEY.indexOf("REPLACE_WITH") === 0) {
-      showMessage("Payments are not open yet — the association is still setting up its payment account. Please check back soon, or contact the Chairman.");
-      return;
+    if (where === "abroad") {
+      window.open(SUMUP_PAY_LINK, "_blank");
+      afterPayText.textContent = "Thank you, " + name + "! A secure SumUp payment page has opened. Please enter $5 (or the same amount in your own currency) and pay by card. Once paid, come back here and install the app below.";
+    } else {
+      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to the association's bank account — contact the Chairman for the account details — and send your proof of payment with your name. Once confirmed, install the app below.";
     }
-    var amount = where === "nigeria" ? 50000 : 500; // kobo / cents
-    var currency = where === "nigeria" ? "NGN" : "USD";
-    var handler = PaystackPop.setup({
-      key: PAYSTACK_PUBLIC_KEY,
-      email: email,
-      amount: amount,
-      currency: currency,
-      ref: "BASO95-" + Date.now(),
-      metadata: { custom_fields: [
-        { display_name: "Member name", variable_name: "member_name", value: name },
-        { display_name: "Phone", variable_name: "member_phone", value: phone },
-        { display_name: "Member location", variable_name: "member_location", value: where }
-      ]},
-      callback: function (response) {
-        document.getElementById("pay-reference").textContent = response.reference;
-        form.hidden = true;
-        afterPay.hidden = false;
-        window.scrollTo(0, afterPay.offsetTop);
-      },
-      onClose: function () {
-        showMessage("Payment was not completed. You can try again when you are ready.");
-      }
-    });
-    handler.openIframe();
+    form.hidden = true;
+    afterPay.hidden = false;
+    window.scrollTo(0, afterPay.offsetTop);
   });
 </script>
 </body>
