@@ -20,6 +20,40 @@ body {
   line-height: 1.6;
 }
 
+/* Payment ticker — rolling bank details on every page */
+.pay-ticker {
+  background: var(--green-dark);
+  color: var(--gold-light);
+  overflow: hidden;
+  border-bottom: 2px solid var(--gold);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.pay-ticker-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ticker-scroll 32s linear infinite;
+  padding: 0.45rem 0;
+}
+.pay-ticker-track span { padding-right: 3rem; }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pay-ticker-track { animation: none; }
+}
+
+/* Album page */
+.album-grid { display: grid; gap: 1rem; }
+.album-embed {
+  width: 100%;
+  min-height: 480px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: #fff;
+}
+
 /* Header — gold "95 Alumni" on deep green */
 .site-header {
   background: var(--green);

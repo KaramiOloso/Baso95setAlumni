@@ -11,6 +11,11 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
+<div class="pay-ticker" aria-label="Association bank account for payments">
+  <div class="pay-ticker-track">
+    <span>Pay your membership &amp; dues &mdash; Sterling Bank &bull; Account Name: Basorun High School 1995 Set &bull; Account No: 0087417653 &bull; &#8358;500 in Nigeria &bull; $5 abroad</span><span aria-hidden="true">Pay your membership &amp; dues &mdash; Sterling Bank &bull; Account Name: Basorun High School 1995 Set &bull; Account No: 0087417653 &bull; &#8358;500 in Nigeria &bull; $5 abroad</span>
+  </div>
+</div>
 <header class="site-header">
   <div class="header-inner">
     <p class="header-script">95 Alumni</p>
@@ -26,6 +31,7 @@
   <a href="index.html#occasions">Occasions</a>
   <a href="index.html#meetings">Meetings</a>
   <a href="index.html#register">Register</a>
+  <a href="album.html">Album</a>
   <a href="pay.html">Get the App</a>
 </nav>
 
@@ -35,7 +41,7 @@
     <p>The 95 Alumni app brings the association to your phone: news, information, occasions, meetings and the members register, in one place.</p>
     <h2>Membership fee</h2>
     <ul class="fee-list">
-      <li><strong>Members in Nigeria:</strong> &#8358;500 &mdash; pay by bank transfer to the association's account (contact the Chairman for the account details).</li>
+      <li><strong>Members in Nigeria:</strong> &#8358;500 &mdash; pay by bank transfer: Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653.</li>
       <li><strong>Members abroad:</strong> $5 &mdash; pay by card through SumUp. The payment page lets you enter the amount &mdash; please enter $5 (or the same amount in your own currency).</li>
     </ul>
     <p class="muted-note">The fee is a one-time payment for the app. Please fill in your details and pay below.</p>
@@ -79,6 +85,7 @@
 <footer class="site-footer">
   <p>Basorun High School 1995 Set Alumni Association &bull; Chairman: Karami Oloso</p>
   <p>Basorun High School &bull; 1995 Set</p>
+  <p>&copy; 2026 Basorun High School 1995 Set Alumni Association. All rights reserved.</p>
 </footer>
 
 <script>
@@ -120,7 +127,7 @@
       window.open(SUMUP_PAY_LINK, "_blank");
       afterPayText.textContent = "Thank you, " + name + "! A secure SumUp payment page has opened. Please enter $5 (or the same amount in your own currency) and pay by card. Once paid, come back here and install the app below.";
     } else {
-      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to the association's bank account — contact the Chairman for the account details — and send your proof of payment with your name. Once confirmed, install the app below.";
+      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653, and send your proof of payment with your name. Once confirmed, install the app below.";
     }
     form.hidden = true;
     afterPay.hidden = false;

@@ -1,12 +1,13 @@
 /* 95 Alumni app — service worker: keeps the site shell available offline */
-const CACHE_NAME = "baso95-v1";
+const CACHE_NAME = "baso95-v2";
 const CORE = [
   "./",
   "./index.html",
   "./styles.css",
   "./manifest.webmanifest",
   "./icon.svg",
-  "./pay.html"
+  "./pay.html",
+  "./album.html"
 ];
 
 self.addEventListener("install", (event) => {
