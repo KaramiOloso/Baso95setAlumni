@@ -1,0 +1,172 @@
+/* Basorun High School 1995 Set Alumni Association — deep green and gold */
+:root {
+  --green: #1e4d2b;
+  --green-dark: #14361e;
+  --green-light: #2e6b40;
+  --gold: #c9a227;
+  --gold-light: #e8c766;
+  --cream: #faf7ef;
+  --ink: #22301f;
+  --muted: #5a6b58;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+/* Header — gold "95 Alumni" on deep green */
+.site-header {
+  background: var(--green);
+  background-image: radial-gradient(ellipse at center, var(--green-light) 0%, var(--green) 65%, var(--green-dark) 100%);
+  color: #fff;
+  text-align: center;
+  padding: 3rem 1rem 2.5rem;
+  border-bottom: 4px solid var(--gold);
+}
+.header-script {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  line-height: 1.05;
+  margin: 0;
+  color: var(--gold-light);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.header-sub {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+  margin: 0.75rem 0 0;
+  color: #fff;
+}
+.header-tag {
+  margin: 0.4rem 0 0;
+  color: var(--gold-light);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+/* Navigation */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--green-dark);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+}
+.site-nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.site-nav a:hover,
+.site-nav a:focus {
+  background: var(--gold);
+  color: var(--green-dark);
+}
+
+/* Sections */
+main { max-width: 760px; margin: 0 auto; padding: 0 1rem 2rem; }
+.section { padding: 2rem 0 1rem; border-bottom: 1px solid #e3dcc8; }
+.section:last-child { border-bottom: 0; }
+h1, h2, h3 { color: var(--green); font-family: Georgia, "Times New Roman", serif; }
+h1 { font-size: 1.9rem; line-height: 1.25; }
+h2 { font-size: 1.6rem; border-bottom: 3px solid var(--gold); display: inline-block; padding-bottom: 0.2rem; }
+h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
+.signature { font-style: italic; color: var(--muted); }
+
+.news-item {
+  background: #fff;
+  border: 1px solid #e3dcc8;
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.news-item h3 { margin-top: 0; }
+.news-item p { margin-bottom: 0; }
+
+.committee { list-style: none; padding: 0; }
+.committee li {
+  background: #fff;
+  border: 1px solid #e3dcc8;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.coming-soon {
+  background: var(--green);
+  color: #fff;
+  border-radius: 12px;
+  padding: 1.5rem 1.5rem 1.25rem;
+  margin-top: 2rem;
+  border: 2px solid var(--gold);
+}
+.coming-soon h2 { color: var(--gold-light); border-bottom-color: var(--gold); }
+.pillars { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.pillars li {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+}
+.pillars strong { color: var(--gold-light); }
+
+.empty-note {
+  background: #fff;
+  border: 1px dashed var(--gold);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  color: var(--muted);
+}
+
+.register { text-align: center; }
+.register p { text-align: left; }
+.register .short-link { text-align: center; }
+
+.button {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--green-dark);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  margin-top: 0.5rem;
+}
+.button:hover, .button:focus { background: var(--gold-light); }
+.button-large { font-size: 1.1rem; padding: 1rem 2rem; }
+
+a { color: var(--green-light); }
+a:hover { color: var(--green-dark); }
+
+.site-footer {
+  background: var(--green-dark);
+  color: #d8e4d3;
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: 0.9rem;
+}
+.site-footer p { margin: 0.25rem 0; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.6rem; }
+  .site-nav a { padding: 0.4rem 0.65rem; font-size: 0.88rem; }
+}
