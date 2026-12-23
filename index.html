@@ -83,7 +83,7 @@
       </ol>
       <p>The app will appear on your home screen as <strong>95 Alumni</strong>.</p>
     </div>
-    <p class="muted-note">Paid but not unlocked yet? Receipts are verified every hour. If it has been more than a day, contact the Chairman.</p>
+    <p class="muted-note">Paid but not unlocked yet? Receipts are verified every few minutes. Keep this page open and your download will open automatically once it checks out. If it has been more than a day, contact the Chairman.</p>
   </section>
 
   <section id="news" class="section">
@@ -248,7 +248,7 @@
   };
   function loadSheet(sheetId, range) {
     var s = document.createElement("script");
-    s.src = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:json&sheet=Sheet1&range=" + range;
+    s.src = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:json&sheet=Sheet1&range=" + range + "&x=" + Date.now();
     s.onerror = function () {};
     document.head.appendChild(s);
   }
@@ -287,16 +287,24 @@
       }
       message.textContent = "Checking your payment…";
       message.hidden = false;
-      checkAppAccess(phone, function (ok) {
-        if (ok) {
-          message.textContent = "Payment verified. Your download is unlocked below.";
-          install.hidden = false;
-          install.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          message.textContent = "We have not verified a payment for this number yet. Receipts are checked every hour — if you just paid and uploaded your receipt, please try again in a little while.";
-          install.hidden = true;
-        }
-      });
+      var attempts = 0;
+      var tryUnlock = function () {
+        checkAppAccess(phone, function (ok) {
+          if (ok) {
+            message.textContent = "Payment verified. Your download is unlocked below.";
+            install.hidden = false;
+            install.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (attempts < 20) {
+            attempts++;
+            message.textContent = "Checking your payment… receipts are verified every few minutes — keep this page open and your download will open automatically once it checks out.";
+            setTimeout(tryUnlock, 30000);
+          } else {
+            message.textContent = "We have not verified a payment for this number yet. Receipts are checked every few minutes — if you just paid and uploaded your receipt, please try again in a little while.";
+            install.hidden = true;
+          }
+        });
+      };
+      tryUnlock();
     });
   });
 </script>
