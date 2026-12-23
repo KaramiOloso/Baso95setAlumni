@@ -8,6 +8,21 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e4d2b">
+<script>
+  // Mobile gate: phones see the Get App page first. The full site opens on
+  // laptops and computers, and on a phone only after the app payment is verified.
+  (function () {
+    try {
+      var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      if (standalone) return;
+      if (localStorage.getItem("baso95-unlocked") === "1") return;
+      var ua = navigator.userAgent || "";
+      var isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
+      var smallTouch = window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 600;
+      if (isPhone || smallTouch) window.location.replace("pay.html");
+    } catch (e) {}
+  })();
+</script>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
@@ -239,6 +254,23 @@
         if (ph) approvedPhones[normalisePhone(String(ph))] = true;
       }
       accessLoaded = true;
+      // If this phone was unlocked before but its number is no longer approved,
+      // take the unlock away. Only act when the approved list actually loaded.
+      try {
+        var stored = localStorage.getItem("baso95-phone");
+        if (localStorage.getItem("baso95-unlocked") === "1" && stored) {
+          var approvedCount = 0;
+          for (var key in approvedPhones) approvedCount++;
+          if (approvedCount > 0 && approvedPhones[normalisePhone(stored)] !== true) {
+            localStorage.removeItem("baso95-unlocked");
+            var ua2 = navigator.userAgent || "";
+            var isPhone2 = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua2);
+            var smallTouch2 = window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 600;
+            var standalone2 = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+            if ((isPhone2 || smallTouch2) && !standalone2) window.location.replace("pay.html");
+          }
+        }
+      } catch (e) {}
       if (pendingAccessCheck) {
         var check = pendingAccessCheck;
         pendingAccessCheck = null;
@@ -291,6 +323,10 @@
       var tryUnlock = function () {
         checkAppAccess(phone, function (ok) {
           if (ok) {
+            try {
+              localStorage.setItem("baso95-unlocked", "1");
+              localStorage.setItem("baso95-phone", phone);
+            } catch (e) {}
             message.textContent = "Payment verified. Your download is unlocked below.";
             install.hidden = false;
             install.scrollIntoView({ behavior: "smooth", block: "start" });
