@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" role="img" aria-label="Basorun High School crest — Knowledge is Power">
+  <title>Basorun High School — Knowledge is Power</title>
+  <!-- Shield -->
+  <path d="M110 6 L202 27 V128 C202 186 161 227 110 250 C59 227 18 186 18 128 V27 Z" fill="#1b3a8c" stroke="#c9a227" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M110 15 L193 33 V128 C193 181 156 218 110 240 C64 218 27 181 27 128 V33 Z" fill="none" stroke="#c9a227" stroke-width="1.5"/>
+  <!-- School name -->
+  <text x="110" y="60" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="700" fill="#ffffff" letter-spacing="1">BASORUN</text>
+  <text x="110" y="79" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-weight="700" fill="#ffffff" letter-spacing="2.5">HIGH SCHOOL</text>
+  <!-- Open book -->
+  <path d="M60 108 Q85 94 110 106 Q135 94 160 108 V152 Q135 140 110 152 Q85 140 60 152 Z" fill="#ffffff" stroke="#c9a227" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M110 106 V152" stroke="#1b3a8c" stroke-width="2"/>
+  <path d="M68 115 Q85 106 102 114 M68 125 Q85 116 102 124 M68 135 Q85 126 102 134" stroke="#1b3a8c" stroke-width="1.2" fill="none"/>
+  <path d="M118 114 Q135 106 152 115 M118 124 Q135 116 152 125 M118 134 Q135 126 152 135" stroke="#1b3a8c" stroke-width="1.2" fill="none"/>
+  <!-- Motto ribbon -->
+  <path d="M28 170 L192 170 L192 198 L28 198 Z" fill="#c9a227"/>
+  <path d="M28 170 L12 177 L28 184 L28 190 L12 197 L28 198 Z" fill="#a88420"/>
+  <path d="M192 170 L208 177 L192 184 L192 190 L208 197 L192 198 Z" fill="#a88420"/>
+  <path d="M28 170 L192 170 L192 174 L28 174 Z" fill="#e8c766"/>
+  <text x="110" y="189" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-weight="700" fill="#1b3a8c" letter-spacing="0.4">KNOWLEDGE IS POWER</text>
+</svg>

@@ -65,6 +65,24 @@ body {
 }
 
 /* Header — gold "95 Alumni" on deep green */
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: left;
+}
+.site-crest {
+  flex: 0 0 auto;
+  width: 96px;
+  height: auto;
+  margin: 0;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+}
+.header-text { text-align: left; }
+.header-text .header-script,
+.header-text .header-sub,
+.header-text .header-tag { text-align: left; }
 .site-header {
   background: var(--green);
   background-image: radial-gradient(ellipse at center, var(--green-light) 0%, var(--green) 65%, var(--green-dark) 100%);
