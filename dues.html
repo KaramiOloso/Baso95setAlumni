@@ -43,7 +43,10 @@
     <h1>Pay Your Monthly Dues</h1>
     <p>Monthly dues are &#8358;2,000 per month. Pay by bank transfer to Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653. Then fill in this form and upload your receipt, so the association can keep a proper record and match your payment with your member details. Receipts are checked every few minutes.</p>
 
-    <form id="dues-form" class="pay-form" method="post" action="https://script.google.com/macros/s/AKfycby2feRw234mXtlo4As4T5u0XwPLKimMB_JzWNhLbBorqShoYT9jTFgoCcuwrnp1IFNO/exec" enctype="multipart/form-data">
+    <form id="dues-form" class="pay-form" method="post" action="https://script.google.com/macros/s/AKfycby2feRw234mXtlo4As4T5u0XwPLKimMB_JzWNhLbBorqShoYT9jTFgoCcuwrnp1IFNO/exec">
+      <input type="hidden" name="receipt_data" id="receipt-data">
+      <input type="hidden" name="receipt_name" id="receipt-name">
+      <input type="hidden" name="receipt_type" id="receipt-type">
       <label>Full name
         <input type="text" name="name" required autocomplete="name" placeholder="Your full name">
       </label>
@@ -68,7 +71,7 @@
         <input type="text" name="reference" required placeholder="As shown on your receipt">
       </label>
       <label>Upload your dues payment receipt
-        <input type="file" name="receipt" id="receipt-file" accept=".pdf,image/*" required>
+        <input type="file" id="receipt-file" accept=".pdf,image/*" required>
       </label>
       <p class="muted-note">A photo or PDF of your receipt, up to 10 MB. You do not need a Google account to send it.</p>
       <button type="submit" class="button button-large">Send My Receipt</button>
@@ -117,9 +120,9 @@
   syncOtherBox();
 
   form.addEventListener("submit", function (e) {
+    e.preventDefault();
     messageBox.hidden = true;
     if (otherRadio.checked && !otherBox.value.trim()) {
-      e.preventDefault();
       messageBox.textContent = "You picked Other — please type the amount you paid in the box.";
       messageBox.hidden = false;
       otherBox.focus();
@@ -127,24 +130,38 @@
     }
     var file = receiptInput.files && receiptInput.files[0];
     if (!file) {
-      e.preventDefault();
       messageBox.textContent = "Please attach your receipt (a photo or PDF).";
       messageBox.hidden = false;
       return;
     }
     var okType = file.type === "application/pdf" || file.type.indexOf("image/") === 0;
     if (!okType) {
-      e.preventDefault();
       messageBox.textContent = "Your receipt must be a photo or a PDF file.";
       messageBox.hidden = false;
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      e.preventDefault();
       messageBox.textContent = "Your receipt is larger than 10 MB. Please use a smaller photo or PDF.";
       messageBox.hidden = false;
       return;
     }
+    // A plain form post does not carry a file upload to the receiver, so read
+    // the receipt in the browser and send it as text instead.
+    var reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById("receipt-data").value = reader.result;
+      document.getElementById("receipt-name").value = file.name;
+      document.getElementById("receipt-type").value = file.type;
+      var btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      form.submit();
+    };
+    reader.onerror = function () {
+      messageBox.textContent = "Your receipt could not be read. Please try attaching it again.";
+      messageBox.hidden = false;
+    };
+    reader.readAsDataURL(file);
   });
 </script>
 </body>
