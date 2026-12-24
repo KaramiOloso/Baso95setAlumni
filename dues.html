@@ -56,17 +56,17 @@
       <label>Month(s) this payment covers
         <input type="text" name="months" required placeholder="December 2026, or December 2026 and January 2027">
       </label>
-      <fieldset class="where-field">
-        <legend>Amount paid</legend>
+      <div class="amount-field">
+        <span class="field-label">Amount paid</span>
         <label class="radio-label"><input type="radio" name="amount" value="&#8358;2,000 — 1 month" required> &#8358;2,000 &mdash; 1 month</label>
         <label class="radio-label"><input type="radio" name="amount" value="&#8358;4,000 — 2 months"> &#8358;4,000 &mdash; 2 months</label>
         <label class="radio-label"><input type="radio" name="amount" value="&#8358;6,000 — 3 months"> &#8358;6,000 &mdash; 3 months</label>
         <label class="radio-label"><input type="radio" name="amount" value="&#8358;12,000 — 6 months"> &#8358;12,000 &mdash; 6 months</label>
         <label class="radio-label"><input type="radio" name="amount" value="&#8358;24,000 — 12 months"> &#8358;24,000 &mdash; 12 months</label>
         <label class="radio-label"><input type="radio" name="amount" value="other" id="amount-other-radio"> Other &mdash; type your amount in the box:</label>
-        <input type="text" name="other_amount" id="other-amount" class="amount-other" placeholder="e.g. &#8358;10,000" disabled aria-label="Other amount — enter the amount you paid">
-        <p class="muted-note">The box above stays closed until you pick Other. If your amount is different &mdash; for example you are clearing dues from previous years &mdash; pick Other and type it in.</p>
-      </fieldset>
+        <input type="text" name="other_amount" id="other-amount" class="amount-other" placeholder="e.g. &#8358;10,000" disabled hidden aria-label="Other amount — enter the amount you paid">
+        <p class="muted-note">If your amount is different &mdash; for example you are clearing dues from previous years &mdash; pick Other and a box appears for you to type it in.</p>
+      </div>
       <label>Transaction reference / Transaction No.
         <input type="text" name="reference" required placeholder="As shown on your receipt">
       </label>
@@ -111,6 +111,7 @@
   function syncOtherBox() {
     var open = otherRadio.checked;
     otherBox.disabled = !open;
+    otherBox.hidden = !open;
     otherBox.required = open;
     if (!open) otherBox.value = "";
   }
