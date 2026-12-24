@@ -1,5 +1,7 @@
-/* 95 Alumni app — service worker: keeps the site shell available offline */
-const CACHE_NAME = "baso95-v27";
+/* 95 Alumni app — service worker: keeps the site shell available offline.
+   Pages always come from the network first, so members see the newest version;
+   static files come from the cache first for speed, and update in the background. */
+const CACHE_NAME = "baso95-v28";
 const CORE = [
   "./",
   "./index.html",
@@ -7,6 +9,10 @@ const CORE = [
   "./logo.svg",
   "./manifest.webmanifest",
   "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-512-maskable.png",
+  "./apple-touch-icon.png",
   "./pay.html",
   "./dues.html",
   "./album.html"
@@ -28,11 +34,29 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  var isPage = event.request.mode === "navigate" ||
+    (event.request.destination === "document") ||
+    (event.request.headers.get("accept") || "").indexOf("text/html") !== -1;
+  if (isPage) {
+    // Pages: network first, so a new version reaches members straight away;
+    // fall back to the saved copy when there is no connection.
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        if (response.ok) {
+          var copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+  // Everything else (styles, images, icons): saved copy first, refreshed in the background.
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((response) => {
+      var network = fetch(event.request).then((response) => {
         if (response.ok && event.request.url.startsWith(self.location.origin)) {
-          const copy = response.clone();
+          var copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return response;

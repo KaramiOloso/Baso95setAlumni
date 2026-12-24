@@ -354,7 +354,7 @@ a:hover { color: var(--green-dark); }
 .site-footer p { margin: 0.25rem 0; }
 .footer-video { max-width: 640px; margin: 0 auto 1.25rem; }
 .footer-video h3 { color: var(--gold-light); margin: 0 0 0.75rem; font-size: 1.05rem; }
-.footer-video .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; }
+.footer-video .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; border: 2px solid var(--gold); border-radius: 8px; overflow: hidden; }
 .footer-video .video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
 .footer-video a { color: var(--gold-light); }
 .footer-social { display: flex; gap: 1.25rem; justify-content: center; align-items: center; margin-top: 0.9rem; }
@@ -409,11 +409,11 @@ a:hover { color: var(--green-dark); }
   border-color: #d8d2bd;
   color: #8a8570;
 }
-/* Dues amounts: the radio circles sit flush with the left edge of the other
-   fields (e.g. the months box), with no fieldset indent. */
-.amount-field { display: grid; gap: 0.35rem; }
-.amount-field .field-label { font-weight: 600; color: var(--green); }
-.amount-field input[type="radio"] { margin: 0 0.4rem 0 0; vertical-align: middle; }
+/* Dues amounts and the pay-page "Where are you?" radios: the radio circles
+   sit flush with the left edge of the other fields, with no fieldset indent. */
+.amount-field, .radio-field { display: grid; gap: 0.35rem; }
+.amount-field .field-label, .radio-field .field-label { font-weight: 600; color: var(--green); }
+.amount-field input[type="radio"], .radio-field input[type="radio"] { margin: 0 0.4rem 0 0; vertical-align: middle; }
 .where-field { border: 1px solid #e3dcc8; border-radius: 8px; padding: 0.9rem 1rem; }
 .where-field legend { font-weight: 600; color: var(--green); padding: 0 0.4rem; }
 .pay-form .radio-label { display: block; font-weight: 400; color: var(--ink); margin: 0.35rem 0; }
@@ -436,7 +436,7 @@ a:hover { color: var(--green-dark); }
 
 @media (max-width: 480px) {
   h1 { font-size: 1.6rem; }
-  .site-nav a { padding: 0.4rem 0.65rem; font-size: 0.88rem; }
+  .site-nav a { padding: 0.55rem 0.7rem; font-size: 0.88rem; }
   .site-crest { width: 100px; }
   .header-inner { gap: 0.75rem; }
 }

@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e4d2b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="95 Alumni">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 </head>
 <body>
@@ -59,11 +63,11 @@
       <label>Phone / WhatsApp number
         <input type="tel" id="member-phone" required autocomplete="tel" placeholder="+234 ...">
       </label>
-      <fieldset class="where-field">
-        <legend>Where are you?</legend>
+      <div class="radio-field">
+        <span class="field-label">Where are you?</span>
         <label class="radio-label"><input type="radio" name="where" value="nigeria" checked> In Nigeria &mdash; &#8358;500</label>
         <label class="radio-label"><input type="radio" name="where" value="abroad"> Abroad &mdash; $5 (any currency)</label>
-      </fieldset>
+      </div>
       <p class="pay-amount">Amount to pay: <strong id="amount-label">&#8358;500</strong></p>
       <button type="submit" class="button button-large" id="pay-button">Pay &amp; Get the App</button>
       <p class="muted-note">Members abroad pay by card through SumUp. Members in Nigeria pay &#8358;500 by bank transfer to the association's account.</p>
