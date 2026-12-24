@@ -1,0 +1,23 @@
+name: Site checks
+
+On:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on:  ubuntu-latest
+    steps:
+      -  uses:  actions/checkout@v4
+      -  name:  Set up Node
+         uses:  actions/setup-node@v4
+         with:
+           node-version:  "20"
+      -  name:  Set up Python
+         uses:  actions/setup-python@v5
+         with:
+           python-version:  "3.12"
+      -  name:  Check pages,  links and scripts
+         run:  python3 scripts/check-site.py
