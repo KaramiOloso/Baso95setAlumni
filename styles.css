@@ -416,7 +416,7 @@ a:hover { color: var(--green-dark); }
 .amount-field input[type="radio"] { margin: 0 0.4rem 0 0; vertical-align: middle; }
 .where-field { border: 1px solid #e3dcc8; border-radius: 8px; padding: 0.9rem 1rem; }
 .where-field legend { font-weight: 600; color: var(--green); padding: 0 0.4rem; }
-.radio-label { display: block; font-weight: 400; color: var(--ink); margin: 0.35rem 0; }
+.pay-form .radio-label { display: block; font-weight: 400; color: var(--ink); margin: 0.35rem 0; }
 .pay-amount { font-size: 1.15rem; }
 .pay-message {
   background: #fdf3d7;
