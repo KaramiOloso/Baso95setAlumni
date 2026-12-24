@@ -392,6 +392,23 @@ a:hover { color: var(--green-dark); }
   color: var(--ink);
 }
 .pay-form input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+/* Dues form: the "Other" amount box — short, clearly visible, and visibly
+   closed (greyed out) until the member picks Other. */
+.amount-other {
+  max-width: 200px;
+  font: inherit;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.amount-other:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+.amount-other:disabled {
+  background: #f2f0e6;
+  border-color: #d8d2bd;
+  color: #8a8570;
+}
 .where-field { border: 1px solid #e3dcc8; border-radius: 8px; padding: 0.9rem 1rem; }
 .where-field legend { font-weight: 600; color: var(--green); padding: 0 0.4rem; }
 .radio-label { display: block; font-weight: 400; color: var(--ink); margin: 0.35rem 0; }
