@@ -147,13 +147,22 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !lightbox.hidden) { closeLightbox(); }
   });
-  // Videos play in place: tapping a card swaps its thumbnail for the player.
+  // Videos play in place, one at a time: tapping a card swaps its thumbnail
+  // for the player, and stops any video already playing by putting its
+  // thumbnail back.
+  var activeThumb = null;
+  var activeThumbHTML = "";
   var cards = document.querySelectorAll(".video-card");
   for (var j = 0; j < cards.length; j++) {
     cards[j].addEventListener("click", function () {
-      var id = this.getAttribute("data-video");
       var thumb = this.querySelector(".video-thumb");
       if (!thumb || thumb.querySelector("iframe")) { return; }
+      if (activeThumb && activeThumb !== thumb) {
+        activeThumb.innerHTML = activeThumbHTML;
+      }
+      activeThumb = thumb;
+      activeThumbHTML = thumb.innerHTML;
+      var id = this.getAttribute("data-video");
       var frame = document.createElement("iframe");
       frame.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&rel=0";
       frame.title = this.getAttribute("data-title") || "Album video";
