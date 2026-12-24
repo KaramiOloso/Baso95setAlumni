@@ -93,7 +93,7 @@ body {
 .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
 .photo-grid a { display: block; text-decoration: none; }
 .photo-grid figure { margin: 0; }
-.photo-grid img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #e3dcc8; background: #fff; }
+.photo-grid img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 8px; border: 1px solid #e3dcc8; background: #fff; }
 .photo-grid figcaption { font-size: 0.85rem; color: var(--muted); padding: 0.35rem 0.1rem 0; line-height: 1.4; }
 .video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
 .video-card { display: block; text-decoration: none; color: var(--ink); }
