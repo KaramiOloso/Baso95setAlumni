@@ -15,11 +15,24 @@
 <script>
   // Mobile gate: phones see the Get App page first. The full site opens on
   // laptops and computers, and on a phone only after the app payment is verified.
+  // The chairman's quick-access link (?full=1) opens the full site on a phone:
+  // it skips the gate for this tab only (sessionStorage), not a permanent unlock.
   (function () {
     try {
       var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
       if (standalone) return;
       if (localStorage.getItem("baso95-unlocked") === "1") return;
+      var fullSite = false;
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if (params.get("full") === "1") {
+          try { sessionStorage.setItem("baso95-full-site", "1"); } catch (e2) {}
+          fullSite = true;
+        } else if (sessionStorage.getItem("baso95-full-site") === "1") {
+          fullSite = true;
+        }
+      } catch (e3) {}
+      if (fullSite) return;
       var ua = navigator.userAgent || "";
       var isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua);
       var smallTouch = window.matchMedia("(pointer: coarse)").matches && window.innerWidth <= 600;
