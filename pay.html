@@ -53,6 +53,26 @@
     </ul>
     <p class="muted-note">The fee is a one-time payment for the app. Please fill in your details and pay below.</p>
 
+    <div class="app-unlock" id="app-unlock">
+      <h3>Already paid? Unlock the download</h3>
+      <p>If you have already paid and your receipt has been verified, enter the phone / WhatsApp number you paid with to unlock the download.</p>
+      <label>Phone / WhatsApp number
+        <input type="tel" id="unlock-phone" placeholder="+234 ..." autocomplete="tel">
+      </label>
+      <button class="button" id="unlock-button" type="button">Check my payment</button>
+      <p id="unlock-message" class="unlock-message" hidden></p>
+      <div id="app-install" hidden>
+        <h3>Your download is unlocked</h3>
+        <p>To install the app on your phone:</p>
+        <ol>
+          <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
+          <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
+        </ol>
+        <p>The app will appear on your home screen as <strong>95 Alumni</strong>. You can also keep using it here on the website.</p>
+        <p><a class="button" id="open-website-button" href="index.html">Open the website</a></p>
+      </div>
+    </div>
+
     <form id="pay-form" class="pay-form">
       <label>Full name
         <input type="text" id="member-name" required autocomplete="name" placeholder="Your full name">
@@ -83,23 +103,7 @@
       <h3>Step 2 — Upload your receipt</h3>
       <p>Upload a photo or screenshot of your payment receipt so we can verify it. You will need to sign in with a Google account to upload.</p>
       <p><a class="button" href="https://docs.google.com/forms/d/e/1FAIpQLSeEy-ALRKMAP0pHlTN15OH3tGGgjJh3PpfaZ3ufyOZB2bvzHg/viewform" target="_blank" rel="noopener">Upload your receipt</a></p>
-      <h3>Step 3 — Unlock the download</h3>
-      <p>Once your receipt is verified, enter the phone / WhatsApp number you paid with to unlock the download.</p>
-      <label>Phone / WhatsApp number
-        <input type="tel" id="unlock-phone" placeholder="+234 ..." autocomplete="tel">
-      </label>
-      <button class="button" id="unlock-button" type="button">Check my payment</button>
-      <p id="unlock-message" class="unlock-message" hidden></p>
-      <div id="app-install" hidden>
-        <h3>Your download is unlocked</h3>
-        <p>To install the app on your phone:</p>
-        <ol>
-          <li><strong>Android (Chrome):</strong> tap the menu (&#8942;) and choose <strong>&ldquo;Add to Home screen&rdquo;</strong> or <strong>&ldquo;Install app&rdquo;</strong>.</li>
-          <li><strong>iPhone (Safari):</strong> tap the Share button and choose <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</li>
-        </ol>
-        <p>The app will appear on your home screen as <strong>95 Alumni</strong>. You can also keep using it here on the website.</p>
-      </div>
-      <p><a class="button" id="open-website-button" href="index.html">Back to the website</a></p>
+      <p>Once your receipt is verified, use the &ldquo;Already paid? Unlock the download&rdquo; box at the top of this page to unlock the download with the phone number you paid with.</p>
     </div>
   </section>
 </main>
@@ -158,9 +162,9 @@
     }
     if (where === "abroad") {
       window.open(SUMUP_PAY_LINK, "_blank");
-      afterPayText.textContent = "Thank you, " + name + "! A secure SumUp payment page has opened. Please enter $5 (or the same amount in your own currency) and pay by card. Once paid, come back here, upload your receipt below, and unlock the download.";
+      afterPayText.textContent = "Thank you, " + name + "! A secure SumUp payment page has opened. Please enter $5 (or the same amount in your own currency) and pay by card. Once paid, come back here and upload your receipt below. When it is verified, unlock the download with the \"Already paid?\" box at the top of this page.";
     } else {
-      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653. Then upload your receipt below so we can verify it and unlock your download.";
+      afterPayText.textContent = "Thank you, " + name + "! Please transfer ₦500 to Sterling Bank, Account Name: Basorun High School 1995 Set, Account No: 0087417653. Then upload your receipt below so we can verify it. When it is verified, unlock the download with the \"Already paid?\" box at the top of this page.";
     }
     form.hidden = true;
     afterPay.hidden = false;
