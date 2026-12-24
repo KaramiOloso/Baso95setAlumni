@@ -1,5 +1,5 @@
 /* 95 Alumni app — service worker: keeps the site shell available offline */
-const CACHE_NAME = "baso95-v26";
+const CACHE_NAME = "baso95-v27";
 const CORE = [
   "./",
   "./index.html",
