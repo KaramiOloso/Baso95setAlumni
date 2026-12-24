@@ -1,7 +1,7 @@
 /* 95 Alumni app — service worker: keeps the site shell available offline.
    Pages always come from the network first, so members see the newest version;
    static files come from the cache first for speed, and update in the background. */
-const CACHE_NAME = "baso95-v28";
+const CACHE_NAME = "baso95-v29";
 const CORE = [
   "./",
   "./index.html",
@@ -15,7 +15,21 @@ const CORE = [
   "./apple-touch-icon.png",
   "./pay.html",
   "./dues.html",
-  "./album.html"
+  "./album.html",
+  "./album/photo-01.jpg",
+  "./album/photo-02.jpg",
+  "./album/photo-03.jpg",
+  "./album/photo-04.jpg",
+  "./album/photo-05.jpg",
+  "./album/photo-06.jpg",
+  "./album/photo-07.jpg",
+  "./album/photo-08.jpg",
+  "./album/photo-09.jpg",
+  "./album/photo-10.jpg",
+  "./album/photo-11.jpg",
+  "./album/photo-12.jpg",
+  "./album/photo-13.jpg",
+  "./album/photo-14.jpg"
 ];
 
 self.addEventListener("install", (event) => {

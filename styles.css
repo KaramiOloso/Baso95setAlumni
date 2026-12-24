@@ -88,6 +88,27 @@ body {
   border-radius: 12px;
   background: #fff;
 }
+/* Native album grids: photos and videos fill the full width of the page,
+   two across on phones, three on tablets, four on wider screens. */
+.photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+.photo-grid a { display: block; text-decoration: none; }
+.photo-grid figure { margin: 0; }
+.photo-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid #e3dcc8; background: #fff; }
+.photo-grid figcaption { font-size: 0.85rem; color: var(--muted); padding: 0.35rem 0.1rem 0; line-height: 1.4; }
+.video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+.video-card { display: block; text-decoration: none; color: var(--ink); }
+.video-thumb { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid #e3dcc8; background: #000; }
+.video-thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.video-card .play-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgba(201, 162, 39, 0.92); color: var(--green-dark); font-size: 1.1rem; line-height: 2.5rem; text-align: center; padding-left: 0.15rem; }
+.video-card .video-duration { position: absolute; right: 0.4rem; bottom: 0.4rem; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; }
+.video-card .video-title { display: block; font-size: 0.9rem; font-weight: 600; color: var(--green); padding: 0.35rem 0.1rem 0; }
+@media (min-width: 600px) {
+  .photo-grid { grid-template-columns: repeat(3, 1fr); }
+  .video-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 900px) {
+  .photo-grid { grid-template-columns: repeat(4, 1fr); }
+}
 
 /* Header — gold "95 Alumni" on deep green */
 .header-inner {
