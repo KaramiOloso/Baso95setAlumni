@@ -97,6 +97,16 @@ body {
 .photo-grid figcaption { font-size: 0.85rem; color: var(--muted); padding: 0.35rem 0.1rem 0; line-height: 1.4; }
 .video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
 .video-card { display: block; text-decoration: none; color: var(--ink); }
+button.video-card { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.video-thumb iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+/* Photo lightbox: the photo opens over the album page with a big close
+   button, so the phone never leaves the page. */
+.lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(10, 25, 14, 0.93); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.lightbox[hidden] { display: none; }
+.lightbox-figure { margin: 0; max-width: 100%; text-align: center; }
+.lightbox-figure img { display: block; max-width: 100%; max-height: 76vh; margin: 0 auto; border-radius: 8px; }
+.lightbox-figure figcaption { color: #fff; margin-top: 0.75rem; font-size: 0.95rem; line-height: 1.4; }
+.lightbox-close { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; background: var(--gold); color: var(--green-dark); font-size: 1.6rem; line-height: 1; font-weight: 700; cursor: pointer; }
 .video-thumb { position: relative; display: block; border-radius: 8px; overflow: hidden; border: 1px solid #e3dcc8; background: #000; }
 .video-thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .video-card .play-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgba(201, 162, 39, 0.92); color: var(--green-dark); font-size: 1.1rem; line-height: 2.5rem; text-align: center; padding-left: 0.15rem; }
