@@ -101,8 +101,38 @@
       <h2>Thank you!</h2>
       <p id="after-pay-text"></p>
       <h3>Step 2 — Upload your receipt</h3>
-      <p>Upload a photo or screenshot of your payment receipt so we can verify it. You will need to sign in with a Google account to upload.</p>
-      <p><a class="button" href="https://docs.google.com/forms/d/e/1FAIpQLSeEy-ALRKMAP0pHlTN15OH3tGGgjJh3PpfaZ3ufyOZB2bvzHg/viewform" target="_blank" rel="noopener">Upload your receipt</a></p>
+      <p>Upload a photo or screenshot of your payment receipt so we can verify it. You do not need a Google account to send it.</p>
+      <form id="receipt-form" class="pay-form" method="post" action="https://script.google.com/macros/s/AKfycbz2Sf3U9TVF4UMvp9X9YENNbV0KuO6t04bzVHycAnnDGwq8dWnaxK2QkRQ8wiXFbiiW/exec">
+        <input type="hidden" name="receipt_data" id="receipt-data">
+        <input type="hidden" name="receipt_name" id="receipt-name">
+        <input type="hidden" name="receipt_type" id="receipt-type">
+        <label>Full name
+          <input type="text" name="name" id="receipt-name-field" required autocomplete="name" placeholder="Your full name">
+        </label>
+        <label>Phone / WhatsApp number
+          <input type="tel" name="phone" id="receipt-phone-field" required autocomplete="tel" placeholder="+234 ...">
+        </label>
+        <div class="amount-field">
+          <span class="field-label">Amount paid</span>
+          <label class="radio-label"><input type="radio" name="amount" value="&#8358;500 — Nigeria (bank transfer)" required> &#8358;500 &mdash; Nigeria (bank transfer)</label>
+          <label class="radio-label"><input type="radio" name="amount" value="$5 — Abroad (card)"> $5 &mdash; Abroad (card)</label>
+        </div>
+        <div class="radio-field">
+          <span class="field-label">How did you pay?</span>
+          <label class="radio-label"><input type="radio" name="method" value="Bank transfer to Sterling Bank" required> Bank transfer to Sterling Bank</label>
+          <label class="radio-label"><input type="radio" name="method" value="Card via SumUp"> Card via SumUp</label>
+        </div>
+        <label>Transaction reference / Transaction No.
+          <input type="text" name="reference" required placeholder="As shown on your receipt">
+        </label>
+        <label>Upload your payment receipt
+          <input type="file" id="receipt-file" accept=".pdf,image/*" required>
+        </label>
+        <p class="muted-note">A photo or PDF of your receipt, up to 10 MB. You do not need a Google account to send it.</p>
+        <button type="submit" class="button button-large">Send My Receipt</button>
+        <p id="receipt-message" class="pay-message" hidden></p>
+      </form>
+      <p class="muted-note">Prefer the Google Form? <a href="https://docs.google.com/forms/d/e/1FAIpQLSeEy-ALRKMAP0pHlTN15OH3tGGgjJh3PpfaZ3ufyOZB2bvzHg/viewform" target="_blank" rel="noopener">Upload your receipt on the form instead</a> (needs a Google sign-in).</p>
       <p>Once your receipt is verified, use the &ldquo;Already paid? Unlock the download&rdquo; box at the top of this page to unlock the download with the phone number you paid with.</p>
     </div>
   </section>
@@ -168,7 +198,64 @@
     }
     form.hidden = true;
     afterPay.hidden = false;
+    preselectReceipt(where, name, phone);
     window.scrollTo(0, afterPay.offsetTop);
+  });
+
+  // Step 2 — receipt upload on this page (no Google account needed).
+  // The receipt form is filled in from the details just entered, with the
+  // amount and method picked to match where the member is paying from.
+  var receiptForm = document.getElementById("receipt-form");
+  var receiptMessage = document.getElementById("receipt-message");
+  var receiptInput = document.getElementById("receipt-file");
+  function preselectReceipt(where, name, phone) {
+    var nameField = document.getElementById("receipt-name-field");
+    var phoneField = document.getElementById("receipt-phone-field");
+    if (nameField && name) nameField.value = name;
+    if (phoneField && phone) phoneField.value = phone;
+    var amounts = document.querySelectorAll('input[name="amount"]');
+    var methods = document.querySelectorAll('input[name="method"]');
+    var i = where === "abroad" ? 1 : 0;
+    if (amounts[i]) amounts[i].checked = true;
+    if (methods[i]) methods[i].checked = true;
+  }
+  receiptForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    receiptMessage.hidden = true;
+    var file = receiptInput.files && receiptInput.files[0];
+    if (!file) {
+      receiptMessage.textContent = "Please attach your receipt (a photo or PDF).";
+      receiptMessage.hidden = false;
+      return;
+    }
+    var okType = file.type === "application/pdf" || file.type.indexOf("image/") === 0;
+    if (!okType) {
+      receiptMessage.textContent = "Your receipt must be a photo or a PDF file.";
+      receiptMessage.hidden = false;
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      receiptMessage.textContent = "Your receipt is larger than 10 MB. Please use a smaller photo or PDF.";
+      receiptMessage.hidden = false;
+      return;
+    }
+    // A plain form post does not carry a file upload to the receiver, so read
+    // the receipt in the browser and send it as text instead.
+    var reader = new FileReader();
+    reader.onload = function () {
+      document.getElementById("receipt-data").value = reader.result;
+      document.getElementById("receipt-name").value = file.name;
+      document.getElementById("receipt-type").value = file.type;
+      var btn = receiptForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      receiptForm.submit();
+    };
+    reader.onerror = function () {
+      receiptMessage.textContent = "Your receipt could not be read. Please try attaching it again.";
+      receiptMessage.hidden = false;
+    };
+    reader.readAsDataURL(file);
   });
 </script>
 <script>
