@@ -471,3 +471,30 @@ a:hover { color: var(--green-dark); }
   .site-crest { width: 100px; }
   .header-inner { gap: 0.75rem; }
 }
+.occasion-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 15px;
+  margin: 15px 0;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 4px solid #c5a044;
+}
+
+.occasion-photo {
+  width: 120px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.occasion-message {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .occasion-card {
+    flex-direction: column;
+  }
+}
