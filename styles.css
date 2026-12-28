@@ -482,12 +482,18 @@ a:hover { color: var(--green-dark); }
   border-left: 4px solid #c5a044;
 }
 
-.occasion-photo {
-  width: 120px;
-  height: 150px;
+
+.occasion-card img.occasion-photo {
+  display: block !important;
+  width: 80px !important;
+  height: 100px !important;
+  max-width: 80px !important;
+  max-height: 100px !important;
   object-fit: cover;
   border-radius: 8px;
+  flex-shrink: 0;
 }
+
 
 .occasion-message {
   flex: 1;
@@ -495,6 +501,14 @@ a:hover { color: var(--green-dark); }
 
 @media (max-width: 600px) {
   .occasion-card {
-    flex-direction: column;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .occasion-card img.occasion-photo {
+    width: 70px !important;
+    height: 90px !important;
+    max-width: 70px !important;
+    max-height: 90px !important;
   }
 }
