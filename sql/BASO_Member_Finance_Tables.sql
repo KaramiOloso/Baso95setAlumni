@@ -122,6 +122,7 @@ create policy "Members submit own loan applications"
   on public.loan_applications for insert to authenticated
   with check (
     auth.uid() = member_id
+    and public.is_baso_approved_member()
     and status = 'pending'
     and reviewed_by is null
     and reviewed_at is null
