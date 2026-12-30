@@ -2,6 +2,25 @@
 -- Run once in Supabase SQL Editor after confirming the member_profiles and
 -- public.is_baso_admin() objects are already installed.
 -- This creates submission records only; it does not process payments or disburse loans.
+-- Only profiles with approval_status='approved' can submit either type of record.
+
+create or replace function public.is_baso_approved_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.member_profiles
+    where id = (select auth.uid())
+      and approval_status = 'approved'
+  );
+$;
+
+revoke all on function public.is_baso_approved_member() from public;
+grant execute on function public.is_baso_approved_member() to authenticated;
 
 grant execute on function public.is_baso_admin() to authenticated;
 
@@ -50,6 +69,7 @@ create policy "Members submit own contributions"
   on public.member_contributions for insert to authenticated
   with check (
     auth.uid() = member_id
+    and public.is_baso_approved_member()
     and status = 'pending'
     and verified_by is null
     and verified_at is null
