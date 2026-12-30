@@ -93,6 +93,26 @@
      </form><div id="loan-status" class="portal-status" hidden></div>
     </section>
     <section class="portal-panel"><h4>My loan applications</h4><div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Date</th><th>Requested</th><th>Term</th><th>Status</th><th>Approved amount</th><th>Committee note</th></tr></thead><tbody id="my-loans"></tbody></table></div></section>
+    <section class="portal-panel">
+     <h4>My disbursed loans and balances</h4>
+     <p class="portal-muted">Interest-free: outstanding balance is the disbursed principal less verified repayments. Pending repayments do not reduce the balance.</p>
+     <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Disbursed on</th><th>Principal</th><th>Verified repaid</th><th>Outstanding</th><th>Reference</th></tr></thead><tbody id="my-disbursements"></tbody></table></div>
+    </section>
+    <section class="portal-panel">
+     <h4>Submit a loan repayment</h4>
+     <form id="repayment-form" class="portal-form">
+      <label>Disbursed loan<select id="repayment-loan" required><option value="">No disbursed loan selected</option></select></label>
+      <label>Amount paid (₦)<input id="repayment-amount" type="number" min="0.01" step="0.01" required></label>
+      <label>Payment date<input id="repayment-date" type="date" required></label>
+      <label>Payment method<select id="repayment-method"><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select></label>
+      <label>Payment reference (optional)<input id="repayment-reference" maxlength="160"></label>
+      <label>Note (optional)<input id="repayment-note" maxlength="500"></label>
+      <button class="button" type="submit">Submit repayment record</button>
+     </form>
+     <div id="repayment-status" class="portal-status" hidden></div>
+     <h4>My repayment history</h4>
+     <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th>Officer note</th></tr></thead><tbody id="my-repayments"></tbody></table></div>
+    </section>
    </section>
    <div id="admin-area" hidden>
     <hr>
@@ -107,6 +127,13 @@
     <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member ID</th><th>Date</th><th>Type</th><th>Amount</th><th>Method / reference</th><th>Action</th></tr></thead><tbody id="admin-contributions"></tbody></table></div>
     <hr><h3>Loan application review</h3>
     <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member ID</th><th>Requested</th><th>Term</th><th>Purpose</th><th>Review</th></tr></thead><tbody id="admin-loans"></tbody></table></div>
+    <hr><h3>Approved loans awaiting disbursement</h3>
+    <p class="portal-muted">Record a disbursement only after the cooperative has actually transferred or paid the approved principal to the member.</p>
+    <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member</th><th>Approved</th><th>Disbursement amount (₦)</th><th>Date</th><th>Reference / note</th><th>Action</th></tr></thead><tbody id="admin-disbursements"></tbody></table></div>
+    <hr><h3>Loan repayment verification</h3>
+    <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member</th><th>Date</th><th>Amount</th><th>Method / reference</th><th>Action</th></tr></thead><tbody id="admin-repayments"></tbody></table></div>
+    <hr><h3>Outstanding loan balances</h3>
+    <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member</th><th>Disbursed principal</th><th>Verified repayments</th><th>Outstanding</th></tr></thead><tbody id="admin-loan-balances"></tbody></table></div>
    </div>
    <p><button class="button" id="signout-button" type="button">Sign out</button></p>
   </div>
@@ -233,6 +260,21 @@
   if(!c.data.length)cb.innerHTML='<tr><td colspan="5">No contribution records yet.</td></tr>';
   c.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,x.payment_date);addCell(tr,x.contribution_type);addCell(tr,fmtMoney(x.amount));addCell(tr,x.status);addCell(tr,x.officer_note);cb.appendChild(tr);});
   var l=await client.from('loan_applications').select('created_at,requested_amount,requested_term_months,status,approved_amount,committee_note').eq('member_id',currentUser.id).order('created_at',{ascending:false});
+  var d=await client.from('loan_disbursements').select('id,loan_application_id,amount,disbursed_on,payment_reference').eq('member_id',currentUser.id).order('disbursed_on',{ascending:false});
+  if(d.error)throw d.error;
+  var r=await client.from('loan_repayments').select('id,loan_application_id,amount,paid_on,status,officer_note').eq('member_id',currentUser.id).order('paid_on',{ascending:false});
+  if(r.error)throw r.error;
+  var disbBody=document.getElementById('my-disbursements');disbBody.innerHTML='';
+  var repaymentSelect=document.getElementById('repayment-loan');repaymentSelect.innerHTML='<option value="">Select a disbursed loan</option>';
+  if(!d.data.length)disbBody.innerHTML='<tr><td colspan="5">No loans have been disbursed to you.</td></tr>';
+  d.data.forEach(function(x){
+   var paid=r.data.filter(function(y){return y.loan_application_id===x.loan_application_id&&y.status==='verified';}).reduce(function(sum,y){return sum+Number(y.amount||0);},0);
+   var tr=document.createElement('tr');addCell(tr,x.disbursed_on);addCell(tr,fmtMoney(x.amount));addCell(tr,fmtMoney(paid));addCell(tr,fmtMoney(Math.max(0,Number(x.amount)-paid)));addCell(tr,x.payment_reference);disbBody.appendChild(tr);
+   if(Number(x.amount)-paid>0){var opt=document.createElement('option');opt.value=x.loan_application_id;opt.textContent=x.disbursed_on+' • '+fmtMoney(x.amount)+' • balance '+fmtMoney(Number(x.amount)-paid);repaymentSelect.appendChild(opt);}
+  });
+  var rb=document.getElementById('my-repayments');rb.innerHTML='';
+  if(!r.data.length)rb.innerHTML='<tr><td colspan="4">No repayment records yet.</td></tr>';
+  r.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,x.paid_on);addCell(tr,fmtMoney(x.amount));addCell(tr,x.status);addCell(tr,x.officer_note);rb.appendChild(tr);});
   if(l.error)throw l.error;var lb=document.getElementById('my-loans');lb.innerHTML='';
   if(!l.data.length)lb.innerHTML='<tr><td colspan="6">No loan applications yet.</td></tr>';
   l.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,new Date(x.created_at).toLocaleDateString());addCell(tr,fmtMoney(x.requested_amount));addCell(tr,x.requested_term_months);addCell(tr,x.status);addCell(tr,x.approved_amount==null?'—':fmtMoney(x.approved_amount));addCell(tr,x.committee_note);lb.appendChild(tr);});
@@ -267,11 +309,41 @@
   if(l.error)throw l.error;var lb=document.getElementById('admin-loans');lb.innerHTML='';
   if(!l.data.length)lb.innerHTML='<tr><td colspan="5">No loan applications awaiting review.</td></tr>';
   l.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,memberNames[x.member_id]||x.member_id);addCell(tr,fmtMoney(x.requested_amount));addCell(tr,x.requested_term_months+' months');addCell(tr,x.purpose);var td=addCell(tr,'');var sel=document.createElement('select');['under_review','recommended','approved','rejected'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v.replace('_',' ');sel.appendChild(o);});td.appendChild(sel);var amt=document.createElement('input');amt.type='number';amt.min='1';amt.step='0.01';amt.placeholder='Approved amount';td.appendChild(amt);var note=document.createElement('input');note.placeholder='Committee note';td.appendChild(note);var b=document.createElement('button');b.type='button';b.className='button';b.textContent='Save review';b.addEventListener('click',async function(){try{var st=sel.value,approved=st==='approved'?Number(amt.value):null;if(st==='approved'&&(!approved||approved<=0)){setBox('admin-status','Enter an approved amount before approving.','error');return;}var z=await client.from('loan_applications').update({status:st,approved_amount:approved,committee_note:note.value.trim()||null,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',x.id);if(z.error)throw z.error;await loadAdminFinance();setBox('admin-status','Loan review saved.','success');}catch(e){setBox('admin-status',e.message||'Loan review failed.','error');}});td.appendChild(b);lb.appendChild(tr);});
+  var approved=await client.from('loan_applications').select('id,member_id,approved_amount').eq('status','approved').order('reviewed_at',{ascending:true});
+  if(approved.error)throw approved.error;
+  var existing=await client.from('loan_disbursements').select('loan_application_id');
+  if(existing.error)throw existing.error;
+  var already={};existing.data.forEach(function(x){already[x.loan_application_id]=true;});
+  var db=document.getElementById('admin-disbursements');db.innerHTML='';
+  var ready=approved.data.filter(function(x){return !already[x.id]&&Number(x.approved_amount)>0;});
+  if(!ready.length)db.innerHTML='<tr><td colspan="6">No approved loans awaiting disbursement.</td></tr>';
+  ready.forEach(function(x){
+   var tr=document.createElement('tr');addCell(tr,memberNames[x.member_id]||x.member_id);addCell(tr,fmtMoney(x.approved_amount));
+   var amountCell=addCell(tr,'');var amount=document.createElement('input');amount.type='number';amount.min='0.01';amount.max=x.approved_amount;amount.step='0.01';amount.value=x.approved_amount;amountCell.appendChild(amount);
+   var dateCell=addCell(tr,'');var date=document.createElement('input');date.type='date';date.value=new Date().toISOString().slice(0,10);dateCell.appendChild(date);
+   var refCell=addCell(tr,'');var ref=document.createElement('input');ref.placeholder='Transfer reference';var note=document.createElement('input');note.placeholder='Officer note';refCell.appendChild(ref);refCell.appendChild(note);
+   var action=addCell(tr,'');var btn=document.createElement('button');btn.type='button';btn.className='button';btn.textContent='Record disbursement';btn.addEventListener('click',async function(){try{var value=Number(amount.value);if(!value||value<=0||value>Number(x.approved_amount)){setBox('admin-status','Enter a disbursement amount up to the approved amount.','error');return;}var z=await client.from('loan_disbursements').insert({loan_application_id:x.id,member_id:x.member_id,amount:value,disbursed_on:date.value,payment_reference:ref.value.trim()||null,officer_note:note.value.trim()||null,recorded_by:currentUser.id});if(z.error)throw z.error;setBox('admin-status','Actual loan disbursement recorded.','success');await loadAdminFinance();}catch(e){setBox('admin-status',e.message||'Disbursement could not be recorded.','error');}});action.appendChild(btn);db.appendChild(tr);
+  });
+  var rep=await client.from('loan_repayments').select('id,loan_application_id,member_id,amount,paid_on,payment_method,payment_reference').eq('status','pending').order('created_at',{ascending:true});
+  if(rep.error)throw rep.error;
+  var pr=document.getElementById('admin-repayments');pr.innerHTML='';
+  if(!rep.data.length)pr.innerHTML='<tr><td colspan="5">No pending loan repayments.</td></tr>';
+  rep.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,memberNames[x.member_id]||x.member_id);addCell(tr,x.paid_on);addCell(tr,fmtMoney(x.amount));addCell(tr,x.payment_method+(x.payment_reference?' / '+x.payment_reference:''));var td=addCell(tr,'');['verified','rejected'].forEach(function(st){var b=document.createElement('button');b.type='button';b.className='button';b.textContent=st;b.addEventListener('click',async function(){try{var note=window.prompt('Optional officer note:')||null;var u={status:st,officer_note:note,verified_by:st==='verified'?currentUser.id:null,verified_at:st==='verified'?new Date().toISOString():null};var z=await client.from('loan_repayments').update(u).eq('id',x.id);if(z.error)throw z.error;setBox('admin-status','Repayment '+st+'.','success');await loadAdminFinance();}catch(e){setBox('admin-status',e.message||'Repayment review failed.','error');}});td.appendChild(b);});pr.appendChild(tr);});
+  var disbs=await client.from('loan_disbursements').select('loan_application_id,member_id,amount');
+  if(disbs.error)throw disbs.error;
+  var verifiedRep=await client.from('loan_repayments').select('loan_application_id,amount').eq('status','verified');
+  if(verifiedRep.error)throw verifiedRep.error;
+  var balances=document.getElementById('admin-loan-balances');balances.innerHTML='';
+  if(!disbs.data.length)balances.innerHTML='<tr><td colspan="4">No loans have been disbursed.</td></tr>';
+  disbs.data.forEach(function(x){var paid=verifiedRep.data.filter(function(y){return y.loan_application_id===x.loan_application_id;}).reduce(function(sum,y){return sum+Number(y.amount||0);},0);var tr=document.createElement('tr');addCell(tr,memberNames[x.member_id]||x.member_id);addCell(tr,fmtMoney(x.amount));addCell(tr,fmtMoney(paid));addCell(tr,fmtMoney(Math.max(0,Number(x.amount)-paid)));balances.appendChild(tr);});
+
  }
  document.getElementById('contribution-form').addEventListener('submit',async function(e){e.preventDefault();try{var z=await client.from('member_contributions').insert({member_id:currentUser.id,contribution_type:document.getElementById('contribution-type').value,amount:Number(document.getElementById('contribution-amount').value),payment_method:document.getElementById('contribution-method').value,payment_date:document.getElementById('contribution-date').value,payment_reference:document.getElementById('contribution-reference').value.trim()||null,member_note:document.getElementById('contribution-note').value.trim()||null});if(z.error)throw z.error;setBox('contribution-status','Contribution record submitted for verification.','success');this.reset();document.getElementById('contribution-date').value=new Date().toISOString().slice(0,10);await loadFinance();}catch(e){setBox('contribution-status',e.message||'Submission failed.','error');}});
+ document.getElementById('repayment-form').addEventListener('submit',async function(e){e.preventDefault();try{var loanId=document.getElementById('repayment-loan').value;if(!loanId)throw new Error('Select a disbursed loan first.');var z=await client.from('loan_repayments').insert({loan_application_id:loanId,member_id:currentUser.id,amount:Number(document.getElementById('repayment-amount').value),paid_on:document.getElementById('repayment-date').value,payment_method:document.getElementById('repayment-method').value,payment_reference:document.getElementById('repayment-reference').value.trim()||null,member_note:document.getElementById('repayment-note').value.trim()||null});if(z.error)throw z.error;setBox('repayment-status','Repayment record submitted for verification. Your outstanding balance will change after verification.','success');this.reset();document.getElementById('repayment-date').value=new Date().toISOString().slice(0,10);await loadFinance();}catch(e){setBox('repayment-status',e.message||'Repayment submission failed.','error');}});
  document.getElementById('loan-form').addEventListener('submit',async function(e){e.preventDefault();try{var z=await client.from('loan_applications').insert({member_id:currentUser.id,requested_amount:Number(document.getElementById('loan-amount').value),purpose:document.getElementById('loan-purpose').value.trim(),requested_term_months:Number(document.getElementById('loan-term').value)});if(z.error)throw z.error;setBox('loan-status','Loan application submitted for review. This is not an approval or a promise of disbursement.','success');this.reset();await loadFinance();}catch(e){setBox('loan-status',e.message||'Submission failed.','error');}});
  async function init(){
   document.getElementById('contribution-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('repayment-date').value=new Date().toISOString().slice(0,10);
   if(!window.supabase || !window.supabase.createClient){showStatus('The Supabase client library did not load. Check your internet connection and refresh.','error');return;}
   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
   var r=await client.auth.getSession();
