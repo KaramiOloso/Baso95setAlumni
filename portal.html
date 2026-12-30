@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BASO Cooperative Member Portal</title>
+<meta name="description" content="Secure member sign-in and membership approval for the BASO 1995 Set Cooperative Society.">
+<meta name="theme-color" content="#1e4d2b">
+<link rel="stylesheet" href="styles.css?v=35">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+.portal-wrap{max-width:760px;margin:1.5rem auto;padding:0 1rem 2rem}
+.portal-panel{background:#fff;border:1px solid #e3dcc8;border-top:4px solid #c9a227;border-radius:12px;padding:1.25rem;margin:1rem 0}
+.portal-panel h2{margin-top:0}
+.portal-form{display:grid;gap:.8rem}
+.portal-form label{display:grid;gap:.25rem;font-weight:650;color:#22301f}
+.portal-form input{width:100%;padding:.7rem .8rem;border:1px solid #aeb8a9;border-radius:7px;font:inherit}
+.portal-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+.portal-actions button{border:0;cursor:pointer;font:inherit}
+.portal-status{padding:.75rem 1rem;border-radius:8px;background:#f3eedf;margin:.8rem 0}
+.portal-status.error{background:#fff0ed;color:#8a2418}
+.portal-status.success{background:#edf7ef;color:#1e4d2b}
+.portal-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.portal-table th,.portal-table td{border:1px solid #e3dcc8;padding:.55rem;text-align:left;vertical-align:top}
+.portal-table th{background:#f3eedf}
+.portal-muted{color:#5a6b58;font-size:.92rem}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="site-header">
+ <div class="header-inner">
+  <div class="header-text"><p class="header-script">95 Alumni</p><p class="header-sub">Basorun High School • 1995 Set</p><p class="header-tag">Cooperative Member Portal</p></div>
+  <img class="site-crest" src="logo.svg" alt="Basorun High School crest" width="140" height="165">
+ </div>
+</header>
+<nav class="site-nav" aria-label="Main navigation">
+ <a href="index.html">Alumni Home</a><a href="cooperative.html">Cooperative Society</a><a href="#account">Member Login</a>
+</nav>
+<main class="portal-wrap">
+ <section class="portal-panel">
+  <h1>BASO Cooperative Member Portal</h1>
+  <p>Register or sign in with your email address. New registrations remain pending until an authorised cooperative administrator approves them.</p>
+  <p class="portal-muted">Use the same email address you intend to use for cooperative correspondence. Do not share your password with anyone.</p>
+ </section>
+ <section class="portal-panel" id="account">
+  <h2>Member account</h2>
+  <div id="auth-status" class="portal-status" role="status" aria-live="polite" hidden></div>
+  <div id="auth-forms">
+   <form id="signup-form" class="portal-form">
+    <h3>Create an account</h3>
+    <label>Full name<input id="signup-name" name="name" autocomplete="name" required maxlength="120"></label>
+    <label>Email address<input id="signup-email" name="email" type="email" autocomplete="email" required></label>
+    <label>Password (at least 8 characters)<input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="portal-actions"><button class="button" type="submit">Register</button></div>
+   </form>
+   <hr>
+   <form id="login-form" class="portal-form">
+    <h3>Already registered? Sign in</h3>
+    <label>Email address<input id="login-email" name="email" type="email" autocomplete="email" required></label>
+    <label>Password<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+    <div class="portal-actions"><button class="button" type="submit">Sign in</button><button class="button" id="reset-password" type="button">Forgot password?</button></div>
+   </form>
+  </div>
+  <div id="member-area" hidden>
+   <h3 id="welcome-heading">Welcome</h3>
+   <div id="member-status" class="portal-status"></div>
+   <p id="member-details"></p>
+   <div id="admin-area" hidden>
+    <hr>
+    <h3>Administrator: membership applications</h3>
+    <p class="portal-muted">Review pending applications. Assign a membership number only after checking the member's eligibility and records.</p>
+    <div id="admin-status" class="portal-status" hidden></div>
+    <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Name / Email</th><th>Application</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="pending-members"></tbody></table></div>
+   </div>
+   <p><button class="button" id="signout-button" type="button">Sign out</button></p>
+  </div>
+ </section>
+ <section class="portal-panel">
+  <h2>Privacy and access</h2>
+  <p>Member information is stored in the BASO Supabase project. Access is controlled by Supabase authentication and database row-level security. Approval is not automatic. Please contact the recognised cooperative executives if you need help.</p>
+  <p><a href="cooperative.html">Return to Cooperative Society information</a></p>
+ </section>
+</main>
+<footer class="site-footer"><p>Basorun High School 1995 Set Alumni Association</p><p>BASO Cooperative Society • Member Portal</p></footer>
+<script>
+(function(){
+ 'use strict';
+ var SUPABASE_URL = 'https://oofzntizcevwkscmzyqk.supabase.co';
+ var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_r_pZ6lX5v7uuTEMDyztUMg_7chEHdU8';
+ var statusBox = document.getElementById('auth-status');
+ var authForms = document.getElementById('auth-forms');
+ var memberArea = document.getElementById('member-area');
+ var adminArea = document.getElementById('admin-area');
+ var client;
+ function showStatus(message, type){
+  statusBox.textContent = message;
+  statusBox.className = 'portal-status' + (type ? ' ' + type : '');
+  statusBox.hidden = false;
+ }
+ function showAdminStatus(message, type){
+  var el = document.getElementById('admin-status');
+  el.textContent = message; el.className = 'portal-status' + (type ? ' ' + type : ''); el.hidden = false;
+ }
+ function escapeText(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+ }
+ async function loadProfile(user){
+  var result = await client.from('member_profiles').select('id,full_name,email,role,approval_status,membership_number').eq('id',user.id).maybeSingle();
+  if(result.error) throw result.error;
+  if(!result.data) throw new Error('Your member profile was not found. Please contact the cooperative administrator.');
+  var p = result.data;
+  authForms.hidden = true; memberArea.hidden = false;
+  document.getElementById('welcome-heading').textContent = 'Welcome, ' + (p.full_name || 'member');
+  document.getElementById('member-status').textContent = p.approval_status === 'approved' ? 'Your account is approved.' : (p.approval_status === 'rejected' ? 'Your application was not approved. Please contact the cooperative administrator.' : 'Your registration is awaiting administrator approval.');
+  document.getElementById('member-details').textContent = 'Email: ' + p.email + (p.membership_number ? ' • Membership number: ' + p.membership_number : '');
+  if(p.role === 'admin' && p.approval_status === 'approved'){
+   adminArea.hidden = false;
+   await loadPendingMembers();
+  } else {
+   adminArea.hidden = true;
+  }
+ }
+ async function loadPendingMembers(){
+  var body = document.getElementById('pending-members');
+  body.innerHTML = '<tr><td colspan="4">Loading applications…</td></tr>';
+  var result = await client.from('member_profiles').select('id,full_name,email,approval_status,membership_number').eq('approval_status','pending').order('created_at',{ascending:true});
+  if(result.error) throw result.error;
+  body.innerHTML = '';
+  if(!result.data.length){body.innerHTML='<tr><td colspan="4">There are no pending applications.</td></tr>';return;}
+  result.data.forEach(function(p){
+   var tr = document.createElement('tr');
+   tr.innerHTML = '<td><strong>'+escapeText(p.full_name)+'</strong><br>'+escapeText(p.email)+'</td><td>'+escapeText(p.approval_status)+'</td><td><input aria-label="Membership number for '+escapeText(p.full_name)+'" data-membership-number="'+escapeText(p.id)+'" placeholder="e.g. BASO-001" value="'+escapeText(p.membership_number || '')+'"></td><td><button class="button" type="button" data-approve="'+escapeText(p.id)+'">Approve</button> <button class="button" type="button" data-reject="'+escapeText(p.id)+'">Reject</button></td>';
+   body.appendChild(tr);
+  });
+ }
+ document.getElementById('signup-form').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var name=document.getElementById('signup-name').value.trim();
+  var email=document.getElementById('signup-email').value.trim();
+  var password=document.getElementById('signup-password').value;
+  try{
+   var r=await client.auth.signUp({email:email,password:password,options:{data:{full_name:name},emailRedirectTo:window.location.origin + '/portal.html'}});
+   if(r.error) throw r.error;
+   showStatus('Registration submitted. Check your email and confirm your address before signing in. Your cooperative access will remain pending until an administrator approves it.','success');
+   document.getElementById('signup-form').reset();
+  }catch(err){showStatus(err.message || 'Registration failed. Please try again.','error');}
+ });
+ document.getElementById('login-form').addEventListener('submit',async function(e){
+  e.preventDefault();
+  try{
+   var r=await client.auth.signInWithPassword({email:document.getElementById('login-email').value.trim(),password:document.getElementById('login-password').value});
+   if(r.error) throw r.error;
+   await loadProfile(r.data.user);
+   showStatus('You are signed in.','success');
+  }catch(err){showStatus(err.message || 'Sign-in failed.','error');}
+ });
+ document.getElementById('reset-password').addEventListener('click',async function(){
+  var email=document.getElementById('login-email').value.trim();
+  if(!email){showStatus('Enter your email address in the sign-in form first.','error');return;}
+  try{var r=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/portal.html'});if(r.error)throw r.error;showStatus('If the address is registered, a password-reset email has been sent.','success');}
+  catch(err){showStatus(err.message || 'Could not request a password reset.','error');}
+ });
+ document.getElementById('signout-button').addEventListener('click',async function(){
+  await client.auth.signOut(); memberArea.hidden=true; authForms.hidden=false; showStatus('You have signed out.','success');
+ });
+ document.getElementById('pending-members').addEventListener('click',async function(e){
+  var approveId=e.target.getAttribute('data-approve');
+  var rejectId=e.target.getAttribute('data-reject');
+  if(!approveId && !rejectId) return;
+  var id=approveId || rejectId;
+  try{
+   var update={approval_status:approveId?'approved':'rejected',updated_at:new Date().toISOString()};
+   if(approveId){
+    var field=document.querySelector('[data-membership-number="'+id+'"]');
+    var number=field ? field.value.trim() : '';
+    if(!number){showAdminStatus('Enter a membership number before approving this application.','error');return;}
+    update.membership_number=number;
+   }
+   var r=await client.from('member_profiles').update(update).eq('id',id);
+   if(r.error) throw r.error;
+   showAdminStatus(approveId?'Member approved.':'Application rejected.','success');
+   await loadPendingMembers();
+  }catch(err){showAdminStatus(err.message || 'The membership update failed. Check administrator permissions.','error');}
+ });
+ async function init(){
+  if(!window.supabase || !window.supabase.createClient){showStatus('The Supabase client library did not load. Check your internet connection and refresh.','error');return;}
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  var r=await client.auth.getSession();
+  if(r.data.session){
+   try{await loadProfile(r.data.session.user);}catch(err){showStatus(err.message || 'Could not load your profile.','error');}
+  }
+  client.auth.onAuthStateChange(function(event,session){
+   if(event==='SIGNED_OUT'){memberArea.hidden=true;authForms.hidden=false;}
+   if(event==='SIGNED_IN' && session){loadProfile(session.user).catch(function(err){showStatus(err.message || 'Could not load your profile.','error');});}
+  });
+ }
+ init();
+})();
+</script>
+</body>
+</html>
