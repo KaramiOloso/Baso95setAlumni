@@ -67,12 +67,43 @@
    <h3 id="welcome-heading">Welcome</h3>
    <div id="member-status" class="portal-status"></div>
    <p id="member-details"></p>
+   <section id="finance-area" hidden>
+    <hr><h3>Member finance</h3>
+    <p class="portal-muted">Submit payment records and loan applications. A contribution record is not proof of verification, and a loan application is not an approval.</p>
+    <section class="portal-panel">
+     <h4>Submit a contribution record</h4>
+     <form id="contribution-form" class="portal-form">
+      <label>Contribution type<select id="contribution-type"><option value="thrift">Monthly thrift</option><option value="share_capital">Share capital</option><option value="admin_levy">Administration levy</option><option value="other">Other</option></select></label>
+      <label>Amount (₦)<input id="contribution-amount" type="number" min="1" step="0.01" required></label>
+      <label>Payment method<select id="contribution-method"><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select></label>
+      <label>Payment date<input id="contribution-date" type="date" required></label>
+      <label>Payment reference (optional)<input id="contribution-reference" maxlength="160"></label>
+      <label>Note (optional)<input id="contribution-note" maxlength="500"></label>
+      <button class="button" type="submit">Submit contribution record</button>
+     </form><div id="contribution-status" class="portal-status" hidden></div>
+    </section>
+    <section class="portal-panel"><h4>My contribution records</h4><div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Officer note</th></tr></thead><tbody id="my-contributions"></tbody></table></div></section>
+    <section class="portal-panel">
+     <h4>Apply for a loan</h4>
+     <form id="loan-form" class="portal-form">
+      <label>Amount requested (₦)<input id="loan-amount" type="number" min="1" step="0.01" required></label>
+      <label>Purpose<textarea id="loan-purpose" minlength="10" maxlength="2000" rows="4" required></textarea></label>
+      <label>Repayment term (months)<input id="loan-term" type="number" min="1" max="36" step="1" required></label>
+      <button class="button" type="submit">Submit loan application</button>
+     </form><div id="loan-status" class="portal-status" hidden></div>
+    </section>
+    <section class="portal-panel"><h4>My loan applications</h4><div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Date</th><th>Requested</th><th>Term</th><th>Status</th><th>Approved amount</th><th>Committee note</th></tr></thead><tbody id="my-loans"></tbody></table></div></section>
+   </section>
    <div id="admin-area" hidden>
     <hr>
     <h3>Administrator: membership applications</h3>
     <p class="portal-muted">Review pending applications. Assign a membership number only after checking the member's eligibility and records.</p>
     <div id="admin-status" class="portal-status" hidden></div>
     <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Name / Email</th><th>Application</th><th>Membership number</th><th>Action</th></tr></thead><tbody id="pending-members"></tbody></table></div>
+    <hr><h3>Contribution verification</h3>
+    <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member ID</th><th>Date</th><th>Type</th><th>Amount</th><th>Method / reference</th><th>Action</th></tr></thead><tbody id="admin-contributions"></tbody></table></div>
+    <hr><h3>Loan application review</h3>
+    <div style="overflow-x:auto"><table class="portal-table"><thead><tr><th>Member ID</th><th>Requested</th><th>Term</th><th>Purpose</th><th>Review</th></tr></thead><tbody id="admin-loans"></tbody></table></div>
    </div>
    <p><button class="button" id="signout-button" type="button">Sign out</button></p>
   </div>
@@ -107,6 +138,7 @@
   return String(value == null ? '' : value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
  }
  async function loadProfile(user){
+  currentUser=user;
   var result = await client.from('member_profiles').select('id,full_name,email,role,approval_status,membership_number').eq('id',user.id).maybeSingle();
   if(result.error) throw result.error;
   if(!result.data) throw new Error('Your member profile was not found. Please contact the cooperative administrator.');
@@ -115,9 +147,12 @@
   document.getElementById('welcome-heading').textContent = 'Welcome, ' + (p.full_name || 'member');
   document.getElementById('member-status').textContent = p.approval_status === 'approved' ? 'Your account is approved.' : (p.approval_status === 'rejected' ? 'Your application was not approved. Please contact the cooperative administrator.' : 'Your registration is awaiting administrator approval.');
   document.getElementById('member-details').textContent = 'Email: ' + p.email + (p.membership_number ? ' • Membership number: ' + p.membership_number : '');
+  document.getElementById('finance-area').hidden = p.approval_status !== 'approved';
+  if(p.approval_status === 'approved'){await loadFinance();}
   if(p.role === 'admin' && p.approval_status === 'approved'){
    adminArea.hidden = false;
    await loadPendingMembers();
+   await loadAdminFinance();
   } else {
    adminArea.hidden = true;
   }
@@ -184,7 +219,35 @@
    await loadPendingMembers();
   }catch(err){showAdminStatus(err.message || 'The membership update failed. Check administrator permissions.','error');}
  });
+
+ var currentUser;
+ function setBox(id,msg,type){var el=document.getElementById(id);el.textContent=msg;el.className='portal-status'+(type?' '+type:'');el.hidden=false;}
+ function fmtMoney(v){return '₦'+Number(v||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});}
+ function addCell(tr,v){var td=document.createElement('td');td.textContent=v==null?'—':String(v);tr.appendChild(td);return td;}
+ async function loadFinance(){
+  var c=await client.from('member_contributions').select('payment_date,contribution_type,amount,status,officer_note').eq('member_id',currentUser.id).order('payment_date',{ascending:false});
+  if(c.error)throw c.error;var cb=document.getElementById('my-contributions');cb.innerHTML='';
+  if(!c.data.length)cb.innerHTML='<tr><td colspan="5">No contribution records yet.</td></tr>';
+  c.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,x.payment_date);addCell(tr,x.contribution_type);addCell(tr,fmtMoney(x.amount));addCell(tr,x.status);addCell(tr,x.officer_note);cb.appendChild(tr);});
+  var l=await client.from('loan_applications').select('created_at,requested_amount,requested_term_months,status,approved_amount,committee_note').eq('member_id',currentUser.id).order('created_at',{ascending:false});
+  if(l.error)throw l.error;var lb=document.getElementById('my-loans');lb.innerHTML='';
+  if(!l.data.length)lb.innerHTML='<tr><td colspan="6">No loan applications yet.</td></tr>';
+  l.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,new Date(x.created_at).toLocaleDateString());addCell(tr,fmtMoney(x.requested_amount));addCell(tr,x.requested_term_months);addCell(tr,x.status);addCell(tr,x.approved_amount==null?'—':fmtMoney(x.approved_amount));addCell(tr,x.committee_note);lb.appendChild(tr);});
+ }
+ async function loadAdminFinance(){
+  var c=await client.from('member_contributions').select('id,member_id,contribution_type,amount,payment_method,payment_reference,payment_date').eq('status','pending').order('created_at',{ascending:true});
+  if(c.error)throw c.error;var cb=document.getElementById('admin-contributions');cb.innerHTML='';
+  if(!c.data.length)cb.innerHTML='<tr><td colspan="6">No pending contribution records.</td></tr>';
+  c.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,x.member_id);addCell(tr,x.payment_date);addCell(tr,x.contribution_type);addCell(tr,fmtMoney(x.amount));addCell(tr,x.payment_method+(x.payment_reference?' / '+x.payment_reference:''));var td=addCell(tr,'');['verified','rejected'].forEach(function(state){var b=document.createElement('button');b.type='button';b.className='button';b.textContent=state;b.addEventListener('click',async function(){try{var note=window.prompt('Optional officer note:')||null;var u={status:state,officer_note:note,updated_at:new Date().toISOString()};if(state==='verified'){u.verified_by=currentUser.id;u.verified_at=new Date().toISOString();}var z=await client.from('member_contributions').update(u).eq('id',x.id);if(z.error)throw z.error;await loadAdminFinance();setBox('admin-status','Contribution record '+state+'.','success');}catch(e){setBox('admin-status',e.message||'Review failed.','error');}});td.appendChild(b);});cb.appendChild(tr);});
+  var l=await client.from('loan_applications').select('id,member_id,requested_amount,requested_term_months,purpose').in('status',['pending','under_review','recommended']).order('created_at',{ascending:true});
+  if(l.error)throw l.error;var lb=document.getElementById('admin-loans');lb.innerHTML='';
+  if(!l.data.length)lb.innerHTML='<tr><td colspan="5">No loan applications awaiting review.</td></tr>';
+  l.data.forEach(function(x){var tr=document.createElement('tr');addCell(tr,x.member_id);addCell(tr,fmtMoney(x.requested_amount));addCell(tr,x.requested_term_months+' months');addCell(tr,x.purpose);var td=addCell(tr,'');var sel=document.createElement('select');['under_review','recommended','approved','rejected'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v.replace('_',' ');sel.appendChild(o);});td.appendChild(sel);var amt=document.createElement('input');amt.type='number';amt.min='1';amt.step='0.01';amt.placeholder='Approved amount';td.appendChild(amt);var note=document.createElement('input');note.placeholder='Committee note';td.appendChild(note);var b=document.createElement('button');b.type='button';b.className='button';b.textContent='Save review';b.addEventListener('click',async function(){try{var st=sel.value,approved=st==='approved'?Number(amt.value):null;if(st==='approved'&&(!approved||approved<=0)){setBox('admin-status','Enter an approved amount before approving.','error');return;}var z=await client.from('loan_applications').update({status:st,approved_amount:approved,committee_note:note.value.trim()||null,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',x.id);if(z.error)throw z.error;await loadAdminFinance();setBox('admin-status','Loan review saved.','success');}catch(e){setBox('admin-status',e.message||'Loan review failed.','error');}});td.appendChild(b);lb.appendChild(tr);});
+ }
+ document.getElementById('contribution-form').addEventListener('submit',async function(e){e.preventDefault();try{var z=await client.from('member_contributions').insert({member_id:currentUser.id,contribution_type:document.getElementById('contribution-type').value,amount:Number(document.getElementById('contribution-amount').value),payment_method:document.getElementById('contribution-method').value,payment_date:document.getElementById('contribution-date').value,payment_reference:document.getElementById('contribution-reference').value.trim()||null,member_note:document.getElementById('contribution-note').value.trim()||null});if(z.error)throw z.error;setBox('contribution-status','Contribution record submitted for verification.','success');this.reset();document.getElementById('contribution-date').value=new Date().toISOString().slice(0,10);await loadFinance();}catch(e){setBox('contribution-status',e.message||'Submission failed.','error');}});
+ document.getElementById('loan-form').addEventListener('submit',async function(e){e.preventDefault();try{var z=await client.from('loan_applications').insert({member_id:currentUser.id,requested_amount:Number(document.getElementById('loan-amount').value),purpose:document.getElementById('loan-purpose').value.trim(),requested_term_months:Number(document.getElementById('loan-term').value)});if(z.error)throw z.error;setBox('loan-status','Loan application submitted for review. This is not an approval or a promise of disbursement.','success');this.reset();await loadFinance();}catch(e){setBox('loan-status',e.message||'Submission failed.','error');}});
  async function init(){
+  document.getElementById('contribution-date').value=new Date().toISOString().slice(0,10);
   if(!window.supabase || !window.supabase.createClient){showStatus('The Supabase client library did not load. Check your internet connection and refresh.','error');return;}
   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
   var r=await client.auth.getSession();
