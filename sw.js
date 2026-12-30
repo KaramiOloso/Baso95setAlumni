@@ -1,7 +1,7 @@
 /* 95 Alumni app — service worker: keeps the site shell available offline.
    Pages always come from the network first, so members see the newest version;
    static files come from the cache first for speed, and update in the background. */
-const CACHE_NAME = "baso95-v35";
+const CACHE_NAME = "baso95-v36";
 const CORE = [
   "./",
   "./index.html",
@@ -17,6 +17,7 @@ const CORE = [
   "./dues.html",
   "./album.html",
   "./cooperative.html",
+  "./portal.html",
 ];
 
 self.addEventListener("install", (event) => {
