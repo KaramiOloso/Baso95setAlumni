@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BASO Birthday Management</title><link rel="stylesheet" href="styles.css?v=39"><link rel="icon" href="icon.svg">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+.bday-wrap{max-width:1000px;margin:1.5rem auto;padding:0 1rem 3rem}.bday-panel{background:#fff;border:1px solid #e3dcc8;border-top:4px solid #c9a227;border-radius:12px;padding:1.2rem;margin:1rem 0}.bday-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.bday-form label{display:grid;gap:.3rem;font-weight:650}.bday-form input{font:inherit;padding:.65rem;border:1px solid #aeb8a9;border-radius:7px}.bday-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}.bday-status{padding:.75rem 1rem;background:#f3eedf;border-radius:8px;margin:.8rem 0}.bday-status.error{background:#fff0ed;color:#8a2418}.bday-table{width:100%;border-collapse:collapse}.bday-table th,.bday-table td{padding:.55rem;border:1px solid #e3dcc8;text-align:left}.bday-table th{background:#f3eedf}.bday-photo{width:48px;height:58px;object-fit:cover;border-radius:6px}.bday-small{font-size:.9rem;color:#596957}@media(max-width:600px){.bday-table{font-size:.85rem}}
+</style></head><body>
+<header class="site-header"><div class="header-inner"><div class="header-text"><p class="header-script">95 Alumni</p><p class="header-sub">Basorun High School • 1995 Set</p><p class="header-tag">Birthday Management</p></div><img class="site-crest" src="logo.svg" alt="BASO crest" width="140" height="165"></div></header>
+<nav class="site-nav"><a href="index.html">Alumni Home</a><a href="portal.html">Cooperative Portal</a></nav>
+<main class="bday-wrap"><section class="bday-panel"><h1>Birthday Management</h1><p>Import the Excel birthday list, add or correct dates, and upload member photographs. Only approved BASO administrators can manage these records.</p><div id="status" class="bday-status" role="status">Checking administrator access…</div><div id="login" hidden><label>Email <input id="email" type="email" autocomplete="username"></label><label>Password <input id="password" type="password" autocomplete="current-password"></label><button class="button" id="signin">Sign in</button></div><div id="admin" hidden><p id="who"></p><button class="button" id="signout" type="button">Sign out</button></div></section>
+<div id="tools" hidden>
+<section class="bday-panel"><h2>Import or update Excel list</h2><p class="bday-small">Choose the BASO BIRTHDAY LIST.xlsx file. Existing names are updated; new names are added. Records with no date remain on the list for completion. Photograph paths are preserved.</p><label>Excel file <input id="excel" type="file" accept=".xlsx,.xls"></label><div class="bday-actions"><button class="button" id="import" type="button">Import birthday list</button></div></section>
+<section class="bday-panel"><h2>Add or edit a birthday</h2><form id="birthday-form"><input id="record-id" type="hidden"><div class="bday-form"><label>Full name<input id="full-name" maxlength="160" required></label><label>Date of birth<input id="dob" type="date"></label><label>Photograph (optional)<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div class="bday-actions"><button class="button" type="submit">Save birthday record</button><button class="button" id="clear" type="button">Clear form</button></div></form></section>
+<section class="bday-panel"><h2>Birthday records</h2><p id="record-count" class="bday-small"></p><div style="overflow-x:auto"><table class="bday-table"><thead><tr><th>Photo</th><th>Name</th><th>Birthday</th><th>Action</th></tr></thead><tbody id="records"></tbody></table></div></section>
+</div></main><footer class="site-footer"><p>Basorun High School 1995 Set Alumni Association</p></footer>
+<script>
+(function(){
+const URL='https://oofzntizcevwkscmzyqk.supabase.co';
+const KEY='sb_publishable_r_pZ6lX5v7uuTEMDyztUMg_7chEHdU8';
+const db=window.supabase.createClient(URL,KEY);
+const el=id=>document.getElementById(id);
+function status(msg,bad){el('status').textContent=msg;el('status').className='bday-status'+(bad?' error':'');}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function checkAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){el('login').hidden=false;el('admin').hidden=true;el('tools').hidden=true;status('Please sign in with an approved BASO website administrator account.');return;}
+ const {data:profile,error}=await db.from('member_profiles').select('full_name,role,approval_status').eq('id',user.id).maybeSingle();
+ if(error||!profile||profile.role!=='admin'||profile.approval_status!=='approved'){
+  el('login').hidden=true;el('tools').hidden=true;status('Access denied. This account is not an approved BASO administrator.',true);return;
+ }
+ el('login').hidden=true;el('admin').hidden=false;el('tools').hidden=false;el('who').textContent='Signed in as '+(profile.full_name||user.email);status('Administrator access confirmed.');await loadRecords();
+}
+async function loadRecords(){
+ const {data,error}=await db.from('baso_birthdays').select('*').order('full_name');
+ if(error){status('Could not load records: '+error.message,true);return;}
+ el('record-count').textContent=data.length+' records. '+data.filter(x=>!x.birth_month).length+' need a date of birth.';
+ el('records').innerHTML=data.map(r=>{
+  const photo=r.photo_path?db.storage.from('baso-birthday-photos').getPublicUrl(r.photo_path).data.publicUrl:'';
+  const date=r.birth_month?String(r.birth_day).padStart(2,'0')+'/'+String(r.birth_month).padStart(2,'0'):'Date needed';
+  return '<tr><td>'+(photo?'<img class="bday-photo" src="'+escapeHtml(photo)+'" alt="">':'—')+'</td><td>'+escapeHtml(r.full_name)+'</td><td>'+date+'</td><td><button type="button" data-edit="'+r.id+'">Edit</button> <button type="button" data-delete="'+r.id+'">Delete</button></td></tr>';
+ }).join('');
+}
+function clearForm(){el('record-id').value='';el('full-name').value='';el('dob').value='';el('photo').value='';}
+el('records').addEventListener('click',async e=>{
+ const id=e.target.dataset.edit||e.target.dataset.delete;if(!id)return;
+ if(e.target.dataset.edit){const {data}=await db.from('baso_birthdays').select('*').eq('id',id).single();el('record-id').value=data.id;el('full-name').value=data.full_name;el('dob').value=data.birth_month?('2000-'+String(data.birth_month).padStart(2,'0')+'-'+String(data.birth_day).padStart(2,'0')):'';window.scrollTo({top:0,behavior:'smooth'});}
+ if(e.target.dataset.delete&&confirm('Delete this birthday record?')){const {error}=await db.from('baso_birthdays').delete().eq('id',id);if(error)status(error.message,true);else{status('Birthday record deleted.');await loadRecords();}}
+});
+el('birthday-form').addEventListener('submit',async e=>{
+ e.preventDefault();const name=el('full-name').value.trim();const date=el('dob').value;let month=null,day=null;
+ if(date){const d=new Date(date+'T12:00:00');month=d.getMonth()+1;day=d.getDate();}
+ const id=el('record-id').value;let photoPath=null;const file=el('photo').files[0];
+ if(file){const ext=file.name.split('.').pop().toLowerCase();const path=(id||crypto.randomUUID())+'.'+ext;const {error}=await db.storage.from('baso-birthday-photos').upload(path,file,{upsert:true,contentType:file.type});if(error){status('Photo upload failed: '+error.message,true);return;}photoPath=path;}
+ const row={full_name:name,birth_month:month,birth_day:day,updated_at:new Date().toISOString()};if(photoPath)row.photo_path=photoPath;
+ const q=id?db.from('baso_birthdays').update(row).eq('id',id):db.from('baso_birthdays').insert(row);
+ const {error}=await q;if(error)status('Save failed: '+error.message,true);else{status('Birthday record saved.');clearForm();await loadRecords();}
+});
+el('clear').onclick=clearForm;
+el('import').onclick=async()=>{
+ const file=el('excel').files[0];if(!file){status('Choose the Excel birthday list first.',true);return;}
+ try{
+  const bytes=await file.arrayBuffer();const wb=XLSX.read(bytes,{type:'array',cellDates:true});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true});
+  const headerIndex=rows.findIndex(r=>r.some(v=>String(v||'').trim().toUpperCase()==='DOB')&&r.some(v=>String(v||'').trim().toUpperCase()==='NAME'));
+  if(headerIndex<0)throw new Error('Could not find DOB and NAME columns.');
+  const header=rows[headerIndex].map(v=>String(v||'').trim().toUpperCase());const di=header.indexOf('DOB'),ni=header.indexOf('NAME');const entries=[];
+  for(let i=headerIndex+1;i<rows.length;i++){const name=String(rows[i][ni]||'').trim();if(!name)continue;let month=null,day=null;const v=rows[i][di];if(v instanceof Date&&!isNaN(v)){month=v.getMonth()+1;day=v.getDate();}else if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);if(d){month=d.m;day=d.d;}}else if(v){const d=new Date(v);if(!isNaN(d)){month=d.getMonth()+1;day=d.getDate();}}
+   entries.push({full_name:name,birth_month:month,birth_day:day});
+  }
+  let added=0,updated=0;
+  for(const item of entries){
+   const {data:existing,error:findErr}=await db.from('baso_birthdays').select('id').ilike('full_name',item.full_name).limit(1).maybeSingle();
+   if(findErr)throw findErr;
+   if(existing){const {error}=await db.from('baso_birthdays').update({birth_month:item.birth_month,birth_day:item.birth_day,updated_at:new Date().toISOString()}).eq('id',existing.id);if(error)throw error;updated++;}
+   else{const {error}=await db.from('baso_birthdays').insert(item);if(error)throw error;added++;}
+  }
+  status('Import complete: '+added+' added, '+updated+' updated. Existing photographs were preserved.');await loadRecords();
+ }catch(err){status('Import failed: '+err.message,true);}
+};
+el('signin').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:el('email').value,password:el('password').value});if(error)status(error.message,true);else await checkAdmin();};
+el('signout').onclick=async()=>{await db.auth.signOut();await checkAdmin();};
+db.auth.onAuthStateChange(()=>setTimeout(checkAdmin,0));
+checkAdmin();
+})();
+</script></body></html>
