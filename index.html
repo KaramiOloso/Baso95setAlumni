@@ -184,39 +184,13 @@
   </section>
 
   <section id="occasions" class="section">
-  <h2>Occasions</h2>
-
-  <p>Birthdays, weddings, celebrations and
-  condolences of our members.</p>
-
-  <div class="occasion-card">
-    <img src="images/abiodun.webp"
-         alt="Birthday celebrant"
-         class="occasion-photo">
-
-    <div class="occasion-message">
-      <h3>🎉 Happy Birthday, Abiodun! 🎂</h3>
-
-      <p>
-        May your new age bring you greater blessings,
-        good health, abundant joy, and unlimited
-        opportunities. May God continue to guide your
-        steps, grant you the desires of your heart,
-        and bless all your efforts with success.
-      </p>
-
-      <p>
-        May this new chapter be filled with peace,
-        prosperity, favour, and beautiful testimonies.
-      </p>
-
-      <p>
-        Wishing you many more fruitful and fulfilling
-        years ahead. Have a wonderful birthday! 🎊🥳
-      </p>
+    <h2>Occasions</h2>
+    <p>Birthdays, weddings, celebrations and condolences of our members.</p>
+    <div id="birthday-occasion-list" aria-live="polite">
+      <p>Loading birthday wishes…</p>
     </div>
-  </div>
-</section>
+    <p class="short-link"><a href="birthdays.html">Website administrator: Manage birthday records</a></p>
+  </section>
 
   <section id="meetings" class="section">
     <h2>Meetings</h2>
@@ -407,5 +381,42 @@
     });
   });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var host=document.getElementById('birthday-occasion-list');
+  if(!host||!window.supabase)return;
+  var db=window.supabase.createClient('https://oofzntizcevwkscmzyqk.supabase.co','sb_publishable_r_pZ6lX5v7uuTEMDyztUMg_7chEHdU8');
+  function esc(v){return String(v||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function wish(name,photo){
+    return '<article class="occasion-card">'+(photo?'<img class="occasion-photo" src="'+esc(photo)+'" alt="Photograph of '+esc(name)+'">':'<div class="occasion-photo occasion-photo-placeholder" aria-hidden="true">🎂</div>')+
+      '<div class="occasion-message"><h3>🎉 Happy Birthday, '+esc(name)+'! 🎂</h3><p>May your new age bring you good health, happiness, peace, abundant blessings and success. Wishing you a wonderful birthday and many more fruitful years ahead! 🎊</p></div></article>';
+  }
+  async function load(){
+    var result=await db.from('baso_birthdays').select('full_name,birth_month,birth_day,photo_path').eq('active',true).not('birth_month','is',null);
+    if(result.error){host.innerHTML='<p>Birthday wishes will be available shortly.</p>';return;}
+    var rows=result.data||[];
+    if(!rows.length){host.innerHTML='<p>No birthday records have been added yet.</p>';return;}
+    var now=new Date(),m=now.getMonth()+1,d=now.getDate();
+    var today=rows.filter(function(x){return x.birth_month===m&&x.birth_day===d;});
+    var list=today;
+    var heading='Today\'s birthday celebrants';
+    if(!list.length){
+      var current=m*100+d,soonest=9999;
+      rows.forEach(function(x){var md=x.birth_month*100+x.birth_day;var delta=md>=current?md:md+1231;if(delta<soonest)soonest=delta;});
+      list=rows.filter(function(x){var md=x.birth_month*100+x.birth_day;return (md>=current?md:md+1231)===soonest;});
+      heading='Coming up next';
+    }
+    var cards=list.map(function(x){
+      var photo=x.photo_path?db.storage.from('baso-birthday-photos').getPublicUrl(x.photo_path).data.publicUrl:null;
+      return wish(x.full_name,photo);
+    }).join('');
+    host.innerHTML='<h3>'+heading+'</h3>'+cards+(today.length?'':'<p class="short-link">We look forward to celebrating with everyone on their special day.</p>');
+  }
+  load();
+})();
+</script>
+
 </body>
 </html>
