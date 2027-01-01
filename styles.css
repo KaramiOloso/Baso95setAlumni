@@ -682,3 +682,45 @@ a:hover { color: var(--green-dark); }
   .new-year-text { font-size: .86rem; line-height: 1.55; }
   .new-year-kicker { max-width: 94%; font-size: .58rem; }
 }
+
+
+/* Small, understated New Year greeting strip */
+.new-year-banner {
+  min-height: 0;
+  margin: .85rem 0 0;
+  padding: 1.05rem 1rem .85rem;
+  border-radius: 4px;
+}
+.new-year-banner::before { inset: 5px; }
+.new-year-banner::after { margin-top: .3rem; font-size: .6rem; letter-spacing: .4rem; }
+.new-year-kicker {
+  margin-bottom: .35rem;
+  padding: .18rem .55rem;
+  font-size: .54rem;
+  letter-spacing: .12em;
+}
+.new-year-number {
+  font-size: clamp(2.35rem, 7vw, 3.65rem);
+  line-height: 1;
+  letter-spacing: .06em;
+  margin: .05rem 0;
+}
+.new-year-title {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  margin: .15rem 0 .25rem;
+}
+.new-year-text {
+  max-width: 520px;
+  margin: .25rem auto;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.new-year-signature { margin-top: .4rem; font-size: .78rem; }
+.new-year-sparkles span:nth-child(n) { font-size: .85rem; }
+@media (max-width: 600px) {
+  .new-year-banner { padding: .95rem .75rem .7rem; }
+  .new-year-number { font-size: 2.55rem; }
+  .new-year-title { font-size: 1.25rem; }
+  .new-year-text { font-size: .76rem; line-height: 1.4; }
+  .new-year-kicker { font-size: .5rem; }
+}
