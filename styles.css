@@ -512,3 +512,38 @@ a:hover { color: var(--green-dark); }
     max-height: 90px !important;
   }
 }
+
+
+/* New Year 2027 homepage celebration theme */
+.new-year-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+  border: 2px solid #e8c766;
+  border-radius: 16px;
+  padding: 2rem 1.25rem 1.6rem;
+  margin-top: 1.5rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(116, 87, 190, .55), transparent 55%),
+    radial-gradient(circle at 8% 90%, rgba(35, 115, 91, .45), transparent 35%),
+    linear-gradient(145deg, #101b3b 0%, #202653 52%, #321b4b 100%);
+  box-shadow: 0 8px 28px rgba(16, 27, 59, .25);
+}
+.new-year-sparkles { position:absolute; inset:0; z-index:-1; pointer-events:none; color:#f4d77e; }
+.new-year-sparkles span { position:absolute; animation:new-year-twinkle 3s ease-in-out infinite; }
+.new-year-sparkles span:nth-child(1){top:14%;left:9%;font-size:1.5rem}
+.new-year-sparkles span:nth-child(2){top:25%;left:83%;font-size:2rem;animation-delay:.7s}
+.new-year-sparkles span:nth-child(3){top:72%;left:15%;font-size:1.1rem;animation-delay:1.2s}
+.new-year-sparkles span:nth-child(4){top:68%;left:88%;font-size:1.4rem;animation-delay:1.8s}
+.new-year-sparkles span:nth-child(5){top:8%;left:68%;font-size:1rem;animation-delay:2.1s}
+.new-year-sparkles span:nth-child(6){top:82%;left:65%;font-size:1.3rem;animation-delay:1.4s}
+.new-year-kicker { color:#e8c766; text-transform:uppercase; letter-spacing:.13em; font-size:.72rem; font-weight:800; margin:0 0 .4rem; }
+.new-year-number { font-family:Georgia,"Times New Roman",serif; font-size:clamp(3.8rem,17vw,7rem); font-weight:800; line-height:1; letter-spacing:.08em; margin:.1rem 0; color:#f4d77e; text-shadow:0 3px 20px rgba(232,199,102,.25); }
+.new-year-title { color:#fff; font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.8rem,6vw,2.7rem); margin:.15rem 0 .6rem; border:0; display:block; }
+.new-year-text { max-width:590px; margin:.5rem auto; }
+.new-year-signature { color:#f4d77e; font-style:italic; font-weight:650; margin:.9rem 0 0; }
+.new-year-news { border-left-color:#7457be; }
+@keyframes new-year-twinkle { 0%,100%{opacity:.35;transform:scale(.8)} 50%{opacity:1;transform:scale(1.25)} }
+@media(prefers-reduced-motion:reduce){.new-year-sparkles span{animation:none;opacity:.8}}
