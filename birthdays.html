@@ -53,15 +53,34 @@ el('records').addEventListener('click',async e=>{
  if(e.target.dataset.delete&&confirm('Delete this birthday record?')){const {error}=await db.from('baso_birthdays').delete().eq('id',id);if(error)status(error.message,true);else{status('Birthday record deleted.');await loadRecords();}}
 });
 el('birthday-form').addEventListener('submit',async e=>{
- e.preventDefault();const name=el('full-name').value.trim();const date=el('dob').value;let month=null,day=null;
- if(date){const d=new Date(date+'T12:00:00');month=d.getMonth()+1;day=d.getDate();}
- const id=el('record-id').value;let photoPath=null;let originalPath=originalPhotoPath;const file=originalPhotoFile;
- if(file){const base=(id||crypto.randomUUID());const ext=(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');const backup='originals/'+base+'-original.'+ext;const {error:oe}=await db.storage.from('baso-birthday-photos').upload(backup,file,{upsert:true,contentType:file.type});if(oe){status('Original photo backup failed: '+oe.message,true);return;}originalPath=backup;
-  if(chosenPhotoVersion==='enhanced'&&enhancedPhotoBlob){const path='enhanced/'+base+'-enhanced.jpg';const {error:ee}=await db.storage.from('baso-birthday-photos').upload(path,enhancedPhotoBlob,{upsert:true,contentType:'image/jpeg'});if(ee){status('Enhanced photo upload failed: '+ee.message,true);return;}photoPath=path;}else{photoPath=backup;}
- }
- const row={full_name:name,birth_month:month,birth_day:day,updated_at:new Date().toISOString()};if(photoPath)row.photo_path=photoPath;if(originalPath)row.original_photo_path=originalPath;
- const q=id?db.from('baso_birthdays').update(row).eq('id',id):db.from('baso_birthdays').insert(row);
- const {error}=await q;if(error)status('Save failed: '+error.message,true);else{status('Birthday record saved.');clearForm();await loadRecords();}
+ e.preventDefault();
+ const saveButton=el('birthday-form').querySelector('button[type="submit"]');
+ saveButton.disabled=true;saveButton.textContent='Saving…';
+ try{
+  const name=el('full-name').value.trim();const date=el('dob').value;let month=null,day=null;
+  if(date){const d=new Date(date+'T12:00:00');month=d.getMonth()+1;day=d.getDate();}
+  const id=el('record-id').value;let photoPath=null;let originalPath=originalPhotoPath;const file=originalPhotoFile;
+  status('Saving birthday record…');
+  if(file){
+   const base=(id||crypto.randomUUID());const ext=(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');
+   const backup='originals/'+base+'-original.'+ext;
+   const {error:oe}=await db.storage.from('baso-birthday-photos').upload(backup,file,{upsert:true,contentType:file.type});
+   if(oe)throw new Error('Original photo backup failed: '+oe.message);
+   originalPath=backup;
+   if(chosenPhotoVersion==='enhanced'&&enhancedPhotoBlob){
+    const path='enhanced/'+base+'-enhanced.jpg';
+    const {error:ee}=await db.storage.from('baso-birthday-photos').upload(path,enhancedPhotoBlob,{upsert:true,contentType:'image/jpeg'});
+    if(ee)throw new Error('Enhanced photo upload failed: '+ee.message);
+    photoPath=path;
+   }else{photoPath=backup;}
+  }
+  const row={full_name:name,birth_month:month,birth_day:day,updated_at:new Date().toISOString()};
+  if(photoPath)row.photo_path=photoPath;if(originalPath)row.original_photo_path=originalPath;
+  const q=id?db.from('baso_birthdays').update(row).eq('id',id):db.from('baso_birthdays').insert(row);
+  const {error}=await q;if(error)throw new Error('Database save failed: '+error.message);
+  status('Birthday record saved successfully.');clearForm();await loadRecords();
+ }catch(err){status('Save failed: '+(err?.message||String(err)),true);}
+ finally{saveButton.disabled=false;saveButton.textContent='Save birthday record';}
 });
 el('clear').onclick=clearForm;
 el('calendar-prev').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar();});el('calendar-next').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar();});el('calendar-today').addEventListener('click',()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderCalendar();});
